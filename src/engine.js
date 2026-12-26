@@ -1,0 +1,116 @@
+// Ses grafiği: kaynak → bas → [doğrudan evrişim + yankı evrişimi] → ses → sınırlayıcı → kulaklık
+class Motor {
+  constructor() { this.mod = 'tam'; this.yanki = 1; this.ortam = 0.5; this.calisiyor = false; this.bas = 0.5; this.ses = 0.9; this.orijinal = false; this.gecikme = 0; }
+  async kur() {
+    if (this.ctx) return;
+    this.ctx = new AudioContext({ latencyHint: this.rahat ? 0.02 : 'interactive' });
+    await this.ctx.audioWorklet.addModule('worklets.js');
+    const c = this.ctx, g = v => new GainNode(c, { gain: v });
+    this.kaynak = new AudioWorkletNode(c, 'kaynak', { numberOfInputs: 0, outputChannelCount: [2] });
+    this.kaynak.port.onmessage = e => { this.durum = e.data; this.olcum?.(e.data); };
+    this.giris = g(1); this.basF = new BiquadFilterNode(c, { type: 'lowshelf', frequency: 95 });
+    this.kuru = g(0); this.efekt = g(1); this.alkisKuru = g(0); this.cikis = g(this.ses);
+    this.sinir = new AudioWorkletNode(c, 'sinirlayici', { outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' });
+    this.kaynak.connect(this.giris); this.kaynak.connect(this.kuru); this.giris.connect(this.basF);
+    this.yankiG = g(0); this.yankiG.connect(this.efekt); this.kap = [0, 1].map(() => new BiquadFilterNode(c, { type: 'lowpass', frequency: 21000, Q: -3 }));
+    this.efekt.connect(this.kap[0]).connect(this.kap[1]).connect(this.cikis); this.kuru.connect(this.cikis); this.alkisKuru.connect(this.cikis);
+    this.tk = new AudioWorkletNode(c, 'takip', { numberOfInputs: 3, numberOfOutputs: 2, outputChannelCount: [2, 2], channelCount: 2, channelCountMode: 'explicit' });
+    this.tkD = g(0); this.tkW = g(0); this.tk.connect(this.tkD, 0).connect(this.efekt); this.tk.connect(this.tkW, 1).connect(this.efekt);
+    this.cikis.connect(this.sinir).connect(c.destination);
+    this.ort = new AudioWorkletNode(c, 'ortam', { numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 2] });
+    this.ortG = g(0); this.ortY = g(0); this.ort.connect(this.ortG, 0).connect(this.cikis); this.ort.connect(this.ortY, 1).connect(this.giris);
+    this.isci = new Worker('ir-worker.js');
+    this.isci.onmessage = e => this.#tak(e.data);
+    if (this.venue) this.#uret();
+  }
+  mekan(v, pos) { this.venue = v; this.pos = pos; if (this.ctx) this.#uret(); }
+  #uret() {
+    if (this.mesgul) { this.bekleyen = true; return; }
+    this.mesgul = true;
+    this.isci.postMessage({ venue: this.venue, pos: this.pos, opt: { sr: this.ctx.sampleRate, overlay: this.mod === 'katman', latencyMs: this.gecikme, takip: this.takip } });
+    this.uygula();
+  }
+  yon(a) { this.tk?.port.postMessage({ yon: a }); }
+  #gecis(yeni, eski, sure) { // eski ile yeni arasında yumuşak geçiş, sonra eskiyi tamamen sök ki belleği bıraksın
+    const t = this.ctx.currentTime;
+    for (const s of yeni.son) { s.gain.setValueAtTime(0, t); s.gain.linearRampToValueAtTime(1, t + sure); }
+    if (!eski) return;
+    for (const s of eski.son) { s.gain.cancelScheduledValues(t); s.gain.setValueAtTime(s.gain.value, t); s.gain.linearRampToValueAtTime(0, t + sure); }
+    setTimeout(() => { for (const k of eski.k) { this.basF.disconnect(k); k.disconnect(); k.buffer = null; } for (const s of eski.son) s.disconnect(); eski.k = eski.son = []; }, sure * 1000 + 80);
+  }
+  #tak({ direct, early, late, lateG, kesim, takip }) {
+    const c = this.ctx, g = v => new GainNode(c, { gain: v }), T = !!takip;
+    const cv = (ch, mono) => { const b = c.createBuffer(ch.length, ch[0].length, c.sampleRate); ch.forEach((x, i) => b.copyToChannel(x, i)); return new ConvolverNode(c, { disableNormalization: true, buffer: b, ...(mono ? { channelCount: 1, channelCountMode: 'explicit' } : {}) }); };
+    if (T) { if (!this.tkBagli) { this.basF.connect(this.tk, 0, 0); this.tkBagli = true; } this.tk.port.postMessage(takip); }
+    // Yakın kısım: her yer değişiminde yenilenir (kısa)
+    const y = { k: [], son: [], takip: T };
+    if (T) { const bos = new Float32Array(early[0].length); [[early[0], early[1], early[3], early[4]], [early[2], bos, early[5], bos]].forEach((ch, i) => { const k = cv(ch), s = g(0); this.basF.connect(k).connect(s).connect(this.tk, 0, i + 1); y.k.push(k); y.son.push(s); }); }
+    else { const d = cv(direct), e = cv(early), s = g(0), w = g(0); this.basF.connect(d).connect(s).connect(this.efekt); this.basF.connect(e).connect(w).connect(this.yankiG); y.k.push(d, e); y.son.push(s, w); }
+    const sure = this.aktif ? 0.18 : 0.02; this.#gecis(y, this.aktif, sure); this.aktif = y;
+    // Uzun kuyruk: yalnızca mekân değişince
+    if (late) {
+      const z = { k: [], son: [] }, ekle = (ch, hedef, giris) => { const k = cv(ch, true), s = g(0); this.basF.connect(k).connect(s).connect(hedef, 0, giris); z.k.push(k); z.son.push(s); };
+      const l = this.lateG = g(lateG * 2); // mono indirgeme yarıya böler
+      if (T) { const l2 = this.lateG2 = g(lateG * 2); ekle([late[0], late[1]], l, 0); ekle([late[2]], l2, 0); l.connect(this.tk, 0, 1); l2.connect(this.tk, 0, 2); z.bit = [l, l2]; }
+      else { this.lateG2 = null; ekle(late, l, 0); l.connect(this.yankiG); z.bit = [l]; }
+      const eski = this.kuyruk; this.#gecis(z, eski, sure); if (eski) setTimeout(() => eski.bit.forEach(x => x.disconnect()), sure * 1000 + 120); this.kuyruk = z;
+    } else for (const l of [this.lateG, this.lateG2]) l?.gain.setTargetAtTime(lateG * 2, c.currentTime, 0.06);
+    const t = c.currentTime; this.kap[0].frequency.setTargetAtTime(kesim || 21000, t, 0.06); this.kap[1].frequency.setTargetAtTime(kesim ? Math.min(18000, kesim * 1.6) : 21000, t, 0.06);
+    if (!T && this.tkBagli) { this.basF.disconnect(this.tk); this.tkBagli = false; }
+    this.uygula();
+    setTimeout(() => { this.mesgul = false; if (this.bekleyen) { this.bekleyen = false; this.#uret(); } }, sure * 1000 + 100);
+    this.hazir?.();
+  }
+  #yg() { return this.yanki <= 0 ? 0 : 1.12 * this.yanki ** 1.3; }
+  uygula() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, k = (p, v, s = 0.03) => p.setTargetAtTime(v, t, s), katman = this.mod === 'katman';
+    k(this.basF.gain, this.venue ? this.venue.bas * this.bas * 2 : 0);
+    const o = this.calisiyor && !this.orijinal && this.venue?.ortam ? (this.ortam * 2) ** 2 : 0; k(this.ortG.gain, o, 0.15); k(this.ortY.gain, o, 0.15);
+    this.ort.port.postMessage({ tur: this.venue?.ortam || null });
+    k(this.yankiG.gain, this.#yg());
+    const tk = this.aktif?.takip ? 1 : 0; k(this.tkD.gain, tk, 0.05); k(this.tkW.gain, tk * this.#yg(), 0.05);
+    k(this.efekt.gain, this.orijinal || this.kilit ? 0 : 1); k(this.kuru.gain, this.orijinal && !katman ? 1 : 0);
+    k(this.alkisKuru.gain, katman || this.orijinal ? 0.8 : 0); k(this.cikis.gain, this.ses);
+  }
+  ver(d) {
+    let x; const u = d.b;
+    if (d.f) x = new Float32Array(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength));
+    else { const s = new Int16Array(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength)); x = new Float32Array(s.length); for (let i = 0; i < s.length; i++) x[i] = s[i] / 32768; }
+    const p = this.prob; if (p) { const w = 2 * Math.PI * p.F / d.hiz; for (let i = 0; i < x.length; i += d.kanal, p.n++) { p.a += x[i] * Math.cos(w * p.n); p.b += x[i] * Math.sin(w * p.n); } }
+    this.kaynak.port.postMessage({ pcm: x, hiz: d.hiz, kanal: d.kanal }, [x.buffer]);
+  }
+  // Güvenlik: kendi çıkışımız yakalamaya geri dönüyorsa yankı kendini besler ve öter.
+  // Efekt kapalıyken 17 kHz'de çok kısık (-44 dB) bir ton çalıp yakalanan seste arar.
+  async geriBeslemeVarMi() {
+    const c = this.ctx, F = 17000, bekle = ms => new Promise(r => setTimeout(r, ms));
+    const olc = () => { const p = this.prob; this.prob = null; return p.n ? 2 * Math.hypot(p.a, p.b) / p.n : 0; };
+    const dinle = () => { this.prob = { a: 0, b: 0, n: 0, F }; };
+    for (let tur = 0; tur < 2; tur++) { // iki turda da duyulmadıkça alarm verme
+      dinle(); await bekle(300); const once = olc();
+      const o = new OscillatorNode(c, { frequency: F }), g = new GainNode(c, { gain: 0 }), t = c.currentTime;
+      g.gain.linearRampToValueAtTime(0.006, t + 0.05); g.gain.setValueAtTime(0.006, t + 0.75); g.gain.linearRampToValueAtTime(0, t + 0.8);
+      o.connect(g).connect(c.destination); o.start(); o.stop(t + 0.85);
+      await bekle(280); dinle(); await bekle(400); const sonra = olc();
+      if (!(sonra > 0.003 && sonra > once * 2.2)) return false;
+      await bekle(350);
+    }
+    return true;
+  }
+  sifirla(hedef) { this.kaynak.port.postMessage({ sifirla: true, hedef }); this.gecikme = (hedef + (this.ctx.baseLatency || 0.01) + (this.ctx.outputLatency || 0.02)) * 1000; }
+  async kablo(girisId, cikisId) { // Windows tam mod: sanal kablodan al, kulaklığa ver
+    await this.kabloKapat();
+    this.akis = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: girisId }, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 } });
+    await this.ctx.setSinkId(cikisId);
+    this.kabloK = this.ctx.createMediaStreamSource(this.akis); this.kabloK.connect(this.giris); this.kabloK.connect(this.kuru);
+    this.an = new AnalyserNode(this.ctx, { fftSize: 1024 }); this.kabloK.connect(this.an);
+  }
+  async kabloKapat() { if (!this.akis) return; this.akis.getTracks().forEach(t => t.stop()); this.kabloK.disconnect(); this.akis = this.an = null; await this.ctx.setSinkId(''); }
+  alkis() { // odayı tek vuruşla duyurur
+    const c = this.ctx, n = Math.ceil(c.sampleRate * 0.09), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); let lp = 0, hp = 0;
+    for (let i = 0; i < n; i++) { const t = i / c.sampleRate; let e = 0; for (const [o, a] of [[0, 0.7], [0.007, 0.8], [0.013, 1]]) if (t >= o) e += a * Math.exp(-(t - o) / (o === 0.013 ? 0.012 : 0.002));
+      lp += 0.35 * ((Math.random() * 2 - 1) - lp); hp += 0.06 * (lp - hp); x[i] = (lp - hp) * e; }
+    let m = 0; for (const v of x) m = Math.max(m, Math.abs(v)); for (let i = 0; i < n; i++) x[i] *= 0.8 / m;
+    const s = new AudioBufferSourceNode(c, { buffer: b }); s.connect(this.giris); s.connect(this.alkisKuru); s.start();
+  }
+}

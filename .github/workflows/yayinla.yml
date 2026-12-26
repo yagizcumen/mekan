@@ -1,0 +1,45 @@
+# package.json'daki sürüm numarası daha önce yayınlanmadıysa iki paketi de üretip yayınlar.
+name: Yayınla
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: yayinla
+jobs:
+  yayinla:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: s
+        run: |
+          S=$(node -p "require('./package.json').version"); echo "s=$S" >> "$GITHUB_OUTPUT"
+          if gh release view "v$S" >/dev/null 2>&1; then echo "v$S zaten yayında"; echo "yeni=0" >> "$GITHUB_OUTPUT"; else echo "yeni=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Araçlar
+        if: steps.s.outputs.yeni == '1'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq nsis zip
+          curl -fsSL -o /tmp/r.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz"
+          echo "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002  /tmp/r.tgz" | sha256sum -c
+          sudo tar xzf /tmp/r.tgz -C /usr/local/bin --strip-components=1 --wildcards '*/rcodesign'
+      - name: Test
+        run: npm ci --force && npm test # --force: ses modülü yalnızca Mac ve Windows için işaretli, burada sadece paketleniyor
+      - name: Paketle
+        if: steps.s.outputs.yeni == '1'
+        run: npm run paket
+      - name: Yayınla
+        if: steps.s.outputs.yeni == '1'
+        env:
+          S: ${{ steps.s.outputs.s }}
+        run: |
+          test -s dist/Mekan-Mac.zip && test -s dist/Mekan-Windows-Kurulum.exe
+          awk -v b="## $S" '$0==b{y=1;next} /^## /{y=0} y' SURUMLER.md > /tmp/not.md
+          # Önce taslak: dosyalar tamamlanmadan kimseye güncelleme görünmesin
+          gh release create "v$S" --draft --title "Mekân $S" --notes-file /tmp/not.md --target "$GITHUB_SHA" dist/Mekan-Mac.zip dist/Mekan-Windows-Kurulum.exe
+          gh release edit "v$S" --draft=false --latest

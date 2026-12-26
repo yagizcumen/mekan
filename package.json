@@ -1,0 +1,21 @@
+{
+  "name": "mekan",
+  "productName": "Mekan",
+  "version": "1.4.0",
+  "description": "Kulaklıkta çalan her şeyi seçtiğin mekânda çalıyormuş gibi duyuran uygulama",
+  "main": "src/main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/acoustics.js && node test/tracker.js && node test/update.js",
+    "paket": "node build/package.js"
+  },
+  "dependencies": { "native-audio-node": "0.3.5" },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "@fontsource-variable/big-shoulders": "6.0.0",
+    "@fontsource-variable/instrument-sans": "6.0.0",
+    "electron": "45.8.2",
+    "png2icons": "2.0.1"
+  }
+}

@@ -6,30 +6,34 @@
 *{box-sizing:border-box;margin:0}
 body{height:100vh;display:grid;grid-template:"liste plan" 1fr "alt alt" auto / minmax(270px,31%) 1fr;background:var(--bg);color:var(--ink);font:15px/1.5 Metin,sans-serif;transition:background-color .5s,color .3s;user-select:none;overflow:hidden}
 .tutamac{position:fixed;inset:0 0 auto;height:40px;-webkit-app-region:drag}
-#surum{position:fixed;z-index:1;top:8px;left:calc(max(270px,31%) + 16px);-webkit-app-region:no-drag;border:1.5px solid transparent;background:none;border-radius:6px;padding:2px 10px;font-size:13px;cursor:pointer;opacity:.8}
-#surum:hover{opacity:1;border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+#ust{position:fixed;z-index:1;top:8px;left:calc(max(270px,31%) + 16px);display:flex;gap:8px;-webkit-app-region:no-drag}
+#surum,#turAc{border:1.5px solid transparent;background:none;border-radius:6px;padding:2px 10px;font-size:13px;cursor:pointer;opacity:.8}
+#turAc{opacity:1;border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+#turAc[hidden]{display:none}
+#surum:hover,#turAc:hover{opacity:1;border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
 #surum.yeni{opacity:1;background:var(--isik);color:var(--bg);font-weight:600}
 #surum:disabled{cursor:default}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--isik);outline-offset:3px}
 nav{grid-area:liste;padding:52px 0 8px 32px;display:flex;flex-direction:column;min-height:0}
-#grup{display:flex;gap:8px;margin:0 0 14px}
-#grup button{border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);background:none;border-radius:6px;padding:5px 12px;cursor:pointer}
+#grup{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+#grup button{border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);background:none;border-radius:6px;padding:5px 10px;cursor:pointer}
 #grup button:hover{border-color:var(--ink)}
 #grup button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-#liste{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
-#liste.az{justify-content:flex-start;gap:1.6vh}
-#liste button{all:unset;cursor:pointer;font:500 clamp(20px,3.8vh,36px)/1.08 Afis,sans-serif;opacity:.72;transform-origin:left center;transition:opacity .15s,font-weight .25s}
-#liste button[hidden]{display:none}
-#liste button:hover{opacity:1}
-#liste button[aria-checked=true]{opacity:1;font-weight:900;color:var(--isik)}
-#liste button:focus-visible{outline:2px solid var(--isik);outline-offset:2px}
+#ruhlar[hidden],#liste[hidden]{display:none!important}
+#liste,#ruhlar{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+#ruhlar{justify-content:flex-start;gap:1.4vh}
+:is(#liste,#ruhlar) button{all:unset;cursor:pointer;font:500 clamp(20px,3.8vh,36px)/1.08 Afis,sans-serif;opacity:.72;transform-origin:left center;transition:opacity .15s,font-weight .25s}
+:is(#liste,#ruhlar) button[hidden]{display:none}
+:is(#liste,#ruhlar) button:hover{opacity:1}
+:is(#liste,#ruhlar) button[aria-checked=true]{opacity:1;font-weight:900;color:var(--isik)}
+:is(#liste,#ruhlar) button:focus-visible{outline:2px solid var(--isik);outline-offset:2px}
 main{grid-area:plan;position:relative;min-height:0;min-width:0;padding:48px 32px 0 16px;display:flex;flex-direction:column}
 canvas{flex:1;min-height:0;width:100%;cursor:grab;touch-action:none;border-radius:4px}
 canvas:active{cursor:grabbing}
-#alt{display:flex;justify-content:center;align-items:center;gap:14px;padding:10px 0 2px;min-height:44px}
+#alt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;padding:10px 0 2px;min-height:44px}
 #bilgi{font-variant-numeric:tabular-nums}
-footer{grid-area:alt;display:flex;align-items:center;gap:22px;padding:16px 32px 24px}
+footer{grid-area:alt;display:flex;align-items:center;gap:22px;padding:14px 32px 38px}
 footer label[hidden]{display:none}
 footer label{flex:1;display:grid;grid-template-columns:auto 1fr;column-gap:8px;font-weight:500}
 footer output{text-align:right;font-variant-numeric:tabular-nums}
@@ -58,3 +62,8 @@ dialog button:hover{border-color:var(--bg);background:color-mix(in srgb,var(--bg
 dialog form>div{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
 @media (max-width:1000px){footer{gap:14px;padding-inline:20px}#ac{min-width:104px;padding-inline:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#imza{position:fixed;right:32px;bottom:9px;font-size:13px;line-height:20px;display:flex;gap:12px}
+#imza button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#imza button:hover{color:var(--isik)}
+#imza button:focus-visible{outline:2px solid var(--isik);outline-offset:3px}
+@media (max-width:1000px){#imza{right:20px}}

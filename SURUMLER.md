@@ -1,5 +1,12 @@
 # Sürümler
 
+## 1.5.0
+
+- Gece turu ve ruh hâline göre ayar geldi
+- Gece turu kulüp kapısından çatı katına sekiz durağı kendisi gezdiriyor
+- Ruh hâlim: nasıl hissettiğini seç, mekânı ve ayarları uygulama kursun. İstersen seni yavaşça daha hafif yerlere çıkarsın
+- Çatı katı, gece vapuru, gece otobüsü, okul koridoru ve karlı sokak eklendi
+
 ## 1.4.0
 
 - Taverna, türkü bar, düğün salonu ve cami eklendi

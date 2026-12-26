@@ -46,7 +46,9 @@ class Motor {
     const y = { k: [], son: [], takip: T };
     if (T) { const bos = new Float32Array(early[0].length); [[early[0], early[1], early[3], early[4]], [early[2], bos, early[5], bos]].forEach((ch, i) => { const k = cv(ch), s = g(0); this.basF.connect(k).connect(s).connect(this.tk, 0, i + 1); y.k.push(k); y.son.push(s); }); }
     else { const d = cv(direct), e = cv(early), s = g(0), w = g(0); this.basF.connect(d).connect(s).connect(this.efekt); this.basF.connect(e).connect(w).connect(this.yankiG); y.k.push(d, e); y.son.push(s, w); }
-    const sure = this.aktif ? 0.18 : 0.02; this.#gecis(y, this.aktif, sure); this.aktif = y;
+    const sure = !this.aktif ? 0.02 : late && this.yavas ? 2.5 : 0.18; // turda duraklar birbirine karışarak geçer
+    if (late) this.yavas = false;
+    this.#gecis(y, this.aktif, sure); this.aktif = y;
     // Uzun kuyruk: yalnızca mekân değişince
     if (late) {
       const z = { k: [], son: [] }, ekle = (ch, hedef, giris) => { const k = cv(ch, true), s = g(0); this.basF.connect(k).connect(s).connect(hedef, 0, giris); z.k.push(k); z.son.push(s); };

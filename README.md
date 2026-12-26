@@ -20,6 +20,8 @@ Uygulama açılışta ve 4 saatte bir yeni sürüme bakar. Yeni sürüm varsa bi
 
 Başlat'a bas, mekân seç, plandaki kafanı sürükle. "Orijinali dinle"yi basılı tutarak karşılaştır. "Alkışla" odayı tek vuruşla duyurur.
 
+**Gece turu** kulüp kapısından eve kadar sekiz durağı kendi gezdirir (yaklaşık 17 dakika). **Ruh hâlim** sekmesinde nasıl hissettiğini seç, aynı seçeneğe tekrar basınca başka bir yer önerir.
+
 **Overthink** grubundaki mekânlarda yağmur, dalga, saat tıkırtısı gibi arka plan sesleri var, "Ortam" ile ayarlanır. **Kapının ardı**nda "Kapıdan gir"e bas ya da kafanı kapıdan içeri sürükle. Efekt az gelirse Yankı ve Ses %200'e kadar çıkar.
 
 **AirPods takibi** (isteğe bağlı, yalnızca Mac): Başını çevirince sahne yerinde kalır, yürüyünce mekânda ilerlersin. Sahne yönü kayarsa "Sahneye bakıyorum"a bas. Denetim Merkezi'ndeki Uzamsal Ses'i kapat, iki efekt üst üste binmesin.
@@ -38,6 +40,10 @@ Mekân 5 saniyede bir kendi işlemci ve bellek kullanımını denetler, bilgisay
 1. `package.json` içindeki `version` değerini artır (örneğin `1.5.0`).
 2. `SURUMLER.md`'nin üstüne `## 1.5.0` başlığıyla yenilikleri yaz. İlk satır kullanıcıya giden bildirimde görünür.
 3. `main` dalına gönder. GitHub paketleri üretip yayınlar, açık uygulamalar en geç 4 saat içinde haber verir.
+
+## Yapan
+
+Yağız Çümen: [GitHub](https://github.com/yagizcumen), [LinkedIn](https://www.linkedin.com/in/yagizcumen)
 
 ## Geliştirme
 

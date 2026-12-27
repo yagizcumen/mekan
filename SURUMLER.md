@@ -1,5 +1,12 @@
 # Sürümler
 
+## 1.6.0
+
+- Overthink mekânlarını artık tam ekran izleyebiliyorsun
+- On iki Overthink mekânı ve Kapının ardı için hareketli sahneler geldi, ışıkları çalan müzikle oynuyor
+- Çalan şarkının adı sahnenin içinde görünüyor: arabada teypte, metroda panoda, karlı sokakta tabelada
+- Yağmurda arabada "Arabadan çık": kapıyı kapatıp yağmurun altında, içeriden gelen boğuk müziği dinle
+
 ## 1.5.0
 
 - Gece turu ve ruh hâline göre ayar geldi

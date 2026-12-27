@@ -87,7 +87,7 @@ function takip(ac) {
 }
 
 // Güncelleme: açılışta ve 4 saatte bir bakar; indirme ve kurma yalnızca kullanıcı isterse
-const G = require('./guncelle'), getir = (u, o) => net.fetch(u, o);
+const calan = require('./calan'), G = require('./guncelle'), getir = (u, o) => net.fetch(u, o);
 let yeni = null, haber = '', kuruluyor = false;
 const ISARET = () => path.join(app.getPath('userData'), 'guncelleme.json');
 async function guncelBak(elle) {
@@ -140,14 +140,15 @@ app.whenReady().then(() => {
     const f = path.normalize(path.join(__dirname, decodeURIComponent(new URL(req.url).pathname)));
     return f.startsWith(__dirname + path.sep) ? net.fetch(pathToFileURL(f).toString()) : new Response('', { status: 404 });
   });
-  session.defaultSession.setPermissionRequestHandler((_, p, cb) => cb(['media', 'speaker-selection'].includes(p)));
-  session.defaultSession.setPermissionCheckHandler((_, p) => ['media', 'speaker-selection'].includes(p));
+  session.defaultSession.setPermissionRequestHandler((_, p, cb) => cb(['media', 'speaker-selection', 'fullscreen'].includes(p)));
+  session.defaultSession.setPermissionCheckHandler((_, p) => ['media', 'speaker-selection', 'fullscreen'].includes(p));
   Menu.setApplicationMenu(MAC ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'windowMenu' }]) : null);
   ipcMain.handle('baslat', baslat);
   if (WIN) winBildirim();
   ipcMain.handle('durdur', durdur);
   ipcMain.handle('guncel', async () => ({ surum: app.getVersion(), ...guncelSonuc() })); ipcMain.handle('guncel-bak', () => guncelBak(true)); ipcMain.handle('guncel-kur', guncelKur);
   setTimeout(guncelBak, 6000); setInterval(guncelBak, 4 * 3600e3);
+  calan.kur(s => gonder('sarki', s), gunluk); ipcMain.handle('calan', (_, a) => calan.izle(!!a));
   ipcMain.handle('takip', (_, a) => takip(a));
   ipcMain.handle('renk', (_, c) => { if (!win) return; win.setBackgroundColor(c.bg); if (!MAC) try { win.setTitleBarOverlay({ color: c.bg, symbolColor: c.ink, height: 40 }); } catch {} });
   const LINK = { github: 'https://github.com/yagizcumen', linkedin: 'https://www.linkedin.com/in/yagizcumen', indir: G.SAYFA, hareket: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Motion', izin: 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture', ses: 'ms-settings:sound', kablo: 'https://vb-audio.com/Cable/' };
@@ -158,4 +159,4 @@ app.whenReady().then(() => {
   app.on('activate', () => { if (!win) pencere(); });
 });
 app.on('window-all-closed', () => app.quit());
-app.on('before-quit', () => { durdur(); takip(false); });
+app.on('before-quit', () => { calan.izle(false); durdur(); takip(false); });

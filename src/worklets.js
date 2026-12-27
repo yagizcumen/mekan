@@ -130,6 +130,7 @@ class Ortam extends AudioWorkletProcessor {
     if (this.yeni !== undefined && this.yeni !== this.tur && this.g < 0.002) { this.tur = this.yeni; this.v = []; this.s.fill(0); }
     const hedef = this.tur && this.yeni === this.tur ? 1 : 0, t = this.n / sr, T = this.tur, sans = hz => R() < hz * dt;
     if (T === 'yagmur' || T === 'cati') { for (let k = 0; k < 2; k++) if (sans(38)) this.cin(350 + 1500 * R() * R(), 0.004 + 0.012 * R(), 0.012 + 0.05 * R() ** 4, R(), 0); }
+    if (T === 'saganak') for (let k = 0; k < 3; k++) if (sans(45)) { const c = R() < 0.3; this.cin(c ? 420 + 500 * R() : 1200 + 2800 * R() * R(), c ? 0.018 : 0.004 + 0.006 * R(), 0.008 + 0.04 * R() ** 4, c ? 0.35 + 0.3 * R() : R(), 0); }
     if (T === 'saat') { const a = Math.floor(t), b = Math.floor(t + dt); if (a !== b) { const q = b % 2; this.cin(q ? 2300 : 1900, 0.006, 0.06, 0.68, 0.8); this.cin(q ? 5100 : 4300, 0.003, 0.035, 0.68, 0.5); } }
     if (T === 'metro' && sans(0.12)) this.cin(900 + 700 * R(), 0.03, 0.05, R(), 1.4);
     if (T === 'damla' && sans(0.35)) this.cin(1100 + 900 * R(), 0.025, 0.05, 0.2 + 0.6 * R(), 1.3);
@@ -144,6 +145,7 @@ class Ortam extends AudioWorkletProcessor {
     for (let i = 0; i < N; i++, this.n++) {
       this.g += (hedef - this.g) * 3 / sr; const a = R() * 2 - 1, b = R() * 2 - 1, tt = this.n / sr; let l = 0, r = 0, y = 0;
       if (T === 'yagmur') { l = (this.lp(0, a, 5200) - this.lp(1, a, 700)) * 0.045 + this.lp(2, a, 220) * 0.28; r = (this.lp(3, b, 5200) - this.lp(4, b, 700)) * 0.045 + this.lp(5, b, 220) * 0.28; }
+      else if (T === 'saganak') { const m = 0.85 + 0.15 * Math.sin(tt * 0.27) * Math.sin(tt * 0.11); l = ((this.lp(0, a, 7800) - this.lp(1, a, 900)) * 0.062 + this.lp(2, a, 420) * 0.1) * m; r = ((this.lp(3, b, 7800) - this.lp(4, b, 900)) * 0.062 + this.lp(5, b, 420) * 0.1) * m; }
       else if (T === 'cati') { l = this.lp(0, a, 1500) * 0.05 + this.lp(1, a, 260) * 0.22; r = this.lp(2, b, 1500) * 0.05 + this.lp(3, b, 260) * 0.22; }
       else if (T === 'otobus') { const h = 0.006 * Math.sin(2 * Math.PI * 62 * tt + 0.6 * Math.sin(tt * 0.5)) + 0.003 * Math.sin(2 * Math.PI * 124 * tt), m = 0.8 + 0.2 * Math.sin(tt * 0.19); l = this.lp(0, a, 140) * 0.34 * m + this.lp(1, a, 700) * 0.02 + h; r = this.lp(2, b, 140) * 0.34 * m + this.lp(3, b, 700) * 0.02 + h; }
       else if (T === 'vapur') { const v = 0.75 + 0.25 * Math.sin(2 * Math.PI * 2.1 * tt), h = v * (0.006 * Math.sin(2 * Math.PI * 41 * tt) + 0.005 * Math.sin(2 * Math.PI * 82 * tt) + 0.002 * Math.sin(2 * Math.PI * 123 * tt)), m = 0.6 + 0.4 * Math.sin(tt * 0.62) * Math.sin(tt * 0.23); l = this.lp(0, a, 90) * 0.2 + (this.lp(1, a, 1300) - this.lp(2, a, 220)) * 0.075 * m + h; r = this.lp(3, b, 90) * 0.2 + (this.lp(4, b, 1300) - this.lp(5, b, 220)) * 0.045 * m + h; }

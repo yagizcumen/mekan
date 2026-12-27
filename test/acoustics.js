@@ -22,4 +22,5 @@ const { yuru, listener } = require('../src/ir'), K = V.find(v => v.duvar), P = (
 const git = (a, b) => listener(K, yuru(K, P(...a), P(...b))).y < K.duvar, say = (ad, ok) => { if (!ok) bad++; console.log(ad, ok ? 'tamam' : 'HATA'); };
 say('duvardan geçemez', !git([4, 15], [4, 9])); say('kapıdan girer', git([K.kapi, 13.4], [K.kapi, 12.5])); say('tek hamlede kapıdan', git([K.kapi, 15], [K.kapi, 10])); say('içeriden duvara takılır', git([4, 12], [4, 15]));
 const f = [18, 15, 13.6, 13.1, 11].map(y => makeIR(K, P(K.kapi, y), { sr }).info.kesim); console.log('kesim', f.map(Math.round).join(' > ')); say('yaklaştıkça açılır', f[0] < f[1] && f[1] < f[2] && f[2] < f[3] && f[4] === 0);
+{ const D = V.find(v => v.kapali), k = [0, 0.5, 1].map(y => makeIR(D, [0.5, y], { sr }).info.kesim); console.log('kapalı araba kesim', k.map(Math.round).join(' > ')); say('araba dışında tizler kısık, uzaklaştıkça daha kısık', k[0] < 600 && k[0] > k[1] && k[1] > k[2]); }
 process.exit(bad ? 1 : 0);

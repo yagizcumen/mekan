@@ -188,12 +188,16 @@
       kesim = Math.min(13000, 170 + acik * (1000 * Math.exp(-dk / 2.4) + 16000 * Math.exp(-dk / 0.5)));
       const x = new Float32Array(8192); x[0] = 1; lowpass12(x, kesim, sr); lowpass12(x, Math.min(18000, kesim * 1.6), sr); F = energy([x, x, new Float32Array(8192), new Float32Array(8192)], sr);
     }
+    if (v.kapali) { // kapalı kabinin dışı: bas saçtan geçer, tizler içeride kalır
+      kesim = v.kapali[1] + (v.kapali[0] - v.kapali[1]) * Math.exp(-Math.max(0, dAvg - 1.4) / 3);
+      const x = new Float32Array(8192); x[0] = 1; lowpass12(x, kesim, sr); lowpass12(x, kesim * 1.6, sr); F = energy([x, x, new Float32Array(8192), new Float32Array(8192)], sr);
+    }
     // Seviye: mekân değişince ses şiddeti sabit kalsın, uzaklaştıkça hafif düşsün
     const kl = Math.max(0.35, Math.min(2.2, Math.sqrt(lateE(v, dAvg, pos[1]) / gec.e0))), dec3 = T ? decoder(sr) : null;
     const eD = energy(direct, sr), eW = (T ? energyB(early, compE(dec3, sr), sr) : energy(early, sr)) + gec.e * kl * kl;
     let gD, gW;
     if (opt.overlay) { gD = 0; gW = Math.sqrt(Math.min(eW / eD * 1.6, 3.2) / eW); }
-    else gD = gW = Math.min(8, 1.26 / Math.sqrt((eD + eW) * F)) * 10 ** (-(2.5 * pos[1] + (disari ? 5 * (1 - Math.exp(-dk / 2)) : 0)) / 20);
+    else gD = gW = Math.min(8, 1.26 / Math.sqrt((eD + eW) * F)) * 10 ** (-(2.5 * pos[1] + (disari ? 5 * (1 - Math.exp(-dk / 2)) : v.kapali ? 4 : 0)) / 20);
     for (const c of direct) for (let i = 0; i < c.length; i++) c[i] *= gD;
     for (const c of early) for (let i = 0; i < c.length; i++) c[i] *= gW;
     // Katman modunda işlem gecikmesini, ilk yansımadan önceki doğal boşluktan düş

@@ -108,6 +108,11 @@ class Motor {
     this.an = new AnalyserNode(this.ctx, { fftSize: 1024 }); this.kabloK.connect(this.an);
   }
   async kabloKapat() { if (!this.akis) return; this.akis.getTracks().forEach(t => t.stop()); this.kabloK.disconnect(); this.akis = this.an = null; await this.ctx.setSinkId(''); }
+  kapiSesi() { // araba kapısı: kilit tıkırtısı ve tok kapanış
+    if (!this.ctx || !this.calisiyor) return; const c = this.ctx, sr = c.sampleRate, n = Math.ceil(sr * 0.4), b = c.createBuffer(1, n, sr), x = b.getChannelData(0); let l = 0;
+    for (let i = 0; i < n; i++) { const t = i / sr, u = t - 0.05, w = Math.random() * 2 - 1; l += 0.05 * (w - l); x[i] = (t < 0.03 ? w * 0.12 * Math.exp(-t / 0.004) : 0) + (u > 0 ? Math.min(1, u / 0.002) * (0.6 * Math.sin(2 * Math.PI * (62 + 50 * Math.exp(-u / 0.02)) * u) * Math.exp(-u / 0.07) + 1.6 * l * Math.exp(-u / 0.045)) : 0); }
+    const s = new AudioBufferSourceNode(c, { buffer: b }), g = new GainNode(c, { gain: 0.5 }); s.connect(g).connect(this.cikis); s.onended = () => g.disconnect(); s.start();
+  }
   alkis() { // odayı tek vuruşla duyurur
     const c = this.ctx, n = Math.ceil(c.sampleRate * 0.09), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); let lp = 0, hp = 0;
     for (let i = 0; i < n; i++) { const t = i / c.sampleRate; let e = 0; for (const [o, a] of [[0, 0.7], [0.007, 0.8], [0.013, 1]]) if (t >= o) e += a * Math.exp(-(t - o) / (o === 0.013 ? 0.012 : 0.002));

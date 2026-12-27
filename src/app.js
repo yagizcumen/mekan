@@ -12,13 +12,26 @@ const tr = (x, n) => x.toLocaleString('tr-TR', { minimumFractionDigits: n, maxim
 function uyar(m, dugme, is) { const u = $('#uyari'); u.hidden = !m; if (!m) return; u.querySelector('span').textContent = m; const b = u.querySelector('button'); b.textContent = dugme || 'Tamam'; b.onclick = () => { u.hidden = true; is?.(); }; }
 function bilgi() {
   const li = MekanIR.listener(V, D.yer[V.id] || V.pos), dis = V.duvar && li.y >= V.duvar, d = Math.hypot(V.W / 2 - li.x, V.spk.y - li.y);
-  $('#bilgi').textContent = dis ? `Kapıya ${tr(Math.hypot(V.kapi - li.x, V.duvar - li.y), 1)} metre. ${motor.mod === 'katman' ? 'Boğukluk için tam mod gerekiyor.' : 'Yaklaştıkça ses açılır.'}`
+  const bogar = motor.mod === 'katman' ? 'Boğukluk için tam mod gerekiyor.' : '';
+  $('#bilgi').textContent = V.kapali ? `Arabaya ${tr(d, 1)} metre. Kapılar kapalı. ${bogar || 'Müzik içeride kaldı.'}` : dis ? `Kapıya ${tr(Math.hypot(V.kapi - li.x, V.duvar - li.y), 1)} metre. ${bogar || 'Yaklaştıkça ses açılır.'}`
     : `${V.hedef || (V.grup ? 'Hoparlöre' : 'Sahneye')} ${tr(d, d < 10 ? 1 : 0)} metre. Yankı ${tr((V.rt[1] + V.rt[2]) / 2, 1)} saniyede sönüyor.`;
   if (tur) $('#bilgi').textContent = `${tur.t.ad}, durak ${tur.i + 1}/${tur.t.durak.length}: ${V.ad}. ${tur.t.durak[tur.i].soz}`; else if (ruh) $('#bilgi').textContent = `${V.ad}. ${$('#bilgi').textContent}`;
   $('#baska').hidden = !ruh || !!tur; $('#cikar').hidden = !ruh?.agir || !!tur; $('#sonraki').hidden = $('#turBitir').hidden = !tur; $('#turAc').hidden = !!tur;
-  $('#kapi').hidden = !V.duvar || !!tur; $('#kapi').textContent = dis ? 'Kapıdan gir' : 'Dışarı çık';
+  $('#izleAc').hidden = !Sahne.var(V.id); sahneYer(li);
+  for (const k of [$('#kapi'), $('#izleKapi')]) { k.hidden = !(V.duvar || V.es) || !!tur; k.textContent = V.gec || (dis ? 'Kapıdan gir' : 'Dışarı çık'); }
 }
+// İzle: mekânın tam ekran sahnesi. Turda sahnesi olmayan durağa gelince plana döner, sonrakinde kendisi açılır.
+const sahne = new Sahne($('#sahne'), WIN); let izliyor = false, izT;
+function sahneYer(li) { if (V.duvar) sahne.yakin = li.y < V.duvar ? 1 : Math.max(0.12, 0.8 - Math.hypot(V.kapi - li.x, V.duvar - li.y) / 9); }
+function sahneGoster() { const v = izliyor && Sahne.var(V.id); $('#izle').hidden = !v; if (v) { $('#sahne').setAttribute('aria-label', V.ad); sahne.ac(V.id); } else sahne.kapat(); }
+const izUyar = () => { $('#izle').classList.remove('sakin'); clearTimeout(izT); izT = setTimeout(() => $('#izle').classList.add('sakin'), 3000); };
+function izle(a) { if (a === izliyor) return; izliyor = a; sahneGoster(); kopru.calan(a); if (a) { izUyar(); document.activeElement?.blur(); document.documentElement.requestFullscreen().catch(() => {}); } else { if (document.fullscreenElement) document.exitFullscreen(); $('#izleAc').focus(); } }
+$('#izleAc').onclick = () => izle(true); $('#izle').onclick = () => izle(false); $('#izle').onmousemove = izUyar; $('#izleKapi').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); $('#kapi').click(); };
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) izle(false); });
+document.addEventListener('keydown', e => { if (!izliyor || $('#izle').hidden) return; const y = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (e.key === 'Escape') izle(false); else if (e.key === ' ') { e.preventDefault(); if (!$('#kapi').hidden) $('#kapi').click(); } else if (y) { e.preventDefault(); const l = VENUES.filter(v => Sahne.var(v.id) && !v.gizli), n = l.length; turDur(); ruh = null; sec(l[(l.indexOf(ana(V)) + y + n) % n].id); } });
+kopru.sarki(s => sahne.ad(s));
 let gorunum = null, ruh = null, tur = null;
+const ana = v => v.gizli ? VENUES.find(x => x.id === v.es) : v; // listede görünen karşılığı
 function sec(id) {
   clearInterval(gez);
   V = VENUES.find(v => v.id === id) || VENUES[0]; D.mekan = V.id; sakla();
@@ -26,15 +39,16 @@ function sec(id) {
   $('#liste').hidden = gor === 'r'; $('#ruhlar').hidden = gor !== 'r';
   for (const b of $('#ruhlar').children) { const s = b.dataset.id === ruh?.id; b.setAttribute('aria-checked', s); b.tabIndex = s || !ruh ? 0 : -1; }
   $('#ortamK').hidden = !V.ortam; 
-  for (const b of $('#liste').children) { b.hidden = b.dataset.g !== g; const s = b.dataset.id === V.id; b.setAttribute('aria-checked', s); b.tabIndex = s ? 0 : -1; }
+  for (const b of $('#liste').children) { b.hidden = b.dataset.g !== g; const s = b.dataset.id === ana(V).id; b.setAttribute('aria-checked', s); b.tabIndex = s ? 0 : -1; }
   const k = document.documentElement.style; k.setProperty('--bg', V.renk.bg); k.setProperty('--ink', V.renk.ink); k.setProperty('--isik', V.renk.isik); kopru.renk(V.renk);
-  const p = D.yer[V.id] || V.pos; plan.ayar(V, p); motor.mekan(V, p); bilgi();
+  const p = D.yer[V.id] || V.pos; plan.ayar(V, p); motor.mekan(V, p); bilgi(); sahneGoster();
 }
-for (const v of VENUES) { const b = document.createElement('button'); b.textContent = v.ad; b.dataset.id = v.id; b.dataset.g = v.grup || 'k'; b.type = 'button'; b.setAttribute('role', 'radio'); b.onclick = () => { turDur(); ruh = null; sec(v.id); }; $('#liste').append(b); }
-$('#liste').onkeydown = e => { const y = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!y) return; e.preventDefault(); const l = VENUES.filter(v => v.grup === V.grup), n = l.length; turDur(); sec(l[(l.indexOf(V) + y + n) % n].id); $('#liste [aria-checked=true]').focus(); };
+for (const v of VENUES) { if (v.gizli) continue; const b = document.createElement('button'); b.textContent = v.ad; b.dataset.id = v.id; b.dataset.g = v.grup || 'k'; b.type = 'button'; b.setAttribute('role', 'radio'); b.onclick = () => { turDur(); ruh = null; sec(v.id); }; $('#liste').append(b); }
+$('#liste').onkeydown = e => { const y = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!y) return; e.preventDefault(); const l = VENUES.filter(v => v.grup === V.grup && !v.gizli), n = l.length; turDur(); sec(l[(l.indexOf(ana(V)) + y + n) % n].id); $('#liste [aria-checked=true]').focus(); };
 for (const b of $('#grup').children) b.onclick = () => { const g = b.dataset.g; if (g === 'r') { gorunum = 'r'; return sec(V.id); } const onceki = gorunum; gorunum = null; if (onceki && (V.grup || 'k') === g) return sec(V.id); turDur(); ruh = null; if ((V.grup || 'k') !== g) { D['son' + (V.grup || 'k')] = V.id; sec(D['son' + g] || VENUES.find(v => (v.grup || 'k') === g).id); } };
 // Kapıdan yürüyerek gir ya da çık
 $('#kapi').onclick = () => {
+  if (V.es) { motor.kapiSesi(); return sec(V.es); }
   clearInterval(gez); const li = MekanIR.listener(V, motor.pos), dis = li.y >= V.duvar, yol = [[V.kapi, V.duvar + (dis ? 1.2 : -1.2)], [V.kapi, V.duvar + (dis ? -1.2 : 1.2)], dis ? [V.W / 2, 7] : [V.kapi, V.duvar + 5]]; let { x, y } = li;
   gez = setInterval(() => { const [a, b] = yol[0], d = Math.hypot(a - x, b - y), m = Math.min(d, 0.16); if (d < 0.05) { yol.shift(); if (!yol.length) clearInterval(gez); return; }
     x += (a - x) / d * m; y += (b - y) / d * m; tasi([(x - li.m) / (V.W - 2 * li.m), (y - li.y0) / (V.L - li.m - li.y0)]); }, 50);
@@ -42,7 +56,7 @@ $('#kapi').onclick = () => {
 plan.tasi = p => { clearInterval(gez); if (tur) tur.yol = null; tasi(MekanIR.yuru(V, motor.pos, p)); };
 const tasi = p => { D.yer[V.id] = p; plan.ayar(V, p); bilgi(); motor.mekan(V, p); sakla(); };
 
-for (const k of ['yanki', 'bas', 'ses', 'ortam']) { const i = $('#' + k), y = () => { D[k] = +i.value; motor[k] = D[k] / 100; i.style.setProperty('--d', (i.value / i.max * 100) + '%'); i.parentElement.querySelector('output').textContent = `%${i.value}`; motor.uygula(); }; i.value = D[k]; i.oninput = () => { y(); sakla(); }; y(); }
+for (const k of ['yanki', 'bas', 'ses', 'ortam']) { const i = $('#' + k), y = () => { D[k] = +i.value; motor[k] = D[k] / 100; if (k === 'ortam') sahne.ortam = D.ortam / 100; i.style.setProperty('--d', (i.value / i.max * 100) + '%'); i.parentElement.querySelector('output').textContent = `%${i.value}`; motor.uygula(); }; i.value = D[k]; i.oninput = () => { y(); sakla(); }; y(); }
 
 // Ruh hâli: mekânı ve kaydırıcıları birlikte ayarlar. Aynı hâle tekrar basınca sıradaki öneriye geçer.
 function kaydir(a) { for (const [k, v] of Object.entries({ yanki: a.y, bas: a.b, ortam: a.o })) { const i = $('#' + k); i.value = v; i.dispatchEvent(new Event('input')); } }
@@ -127,7 +141,7 @@ kopru.yeniden(yenile); navigator.mediaDevices.addEventListener('devicechange', a
 motor.olcum = m => {
   if (!acik) return; yetisiyorMu(m.bosalma);
   if (motor.an) { const x = new Float32Array(1024); motor.an.getFloatTimeDomainData(x); m.tepe = Math.max(...x.map(Math.abs)); }
-  plan.vurus(m.tepe);
+  plan.vurus(m.tepe); sahne.vurus(m.tepe);
   if (m.tepe > 1e-5) { if (sessizlik > 1) uyar(null); sessizlik = -1e9; } else sessizlik += 12 * 128 / motor.ctx.sampleRate;
   if (MAC && sessizlik > 8) { sessizlik = -1e9; uyar('Hiç ses gelmiyor. Bir şey çalıyorsa Mekan\'a sistem sesi kaydı izni ver, sonra uygulamayı yeniden aç.', 'İzinleri aç', () => kopru.ac('izin')); }
 };

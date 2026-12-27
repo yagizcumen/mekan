@@ -22,7 +22,9 @@ Başlat'a bas, mekân seç, plandaki kafanı sürükle. "Orijinali dinle"yi bas�
 
 **Gece turu** kulüp kapısından eve kadar sekiz durağı kendi gezdirir (yaklaşık 17 dakika). **Ruh hâlim** sekmesinde nasıl hissettiğini seç, aynı seçeneğe tekrar basınca başka bir yer önerir.
 
-**Overthink** grubundaki mekânlarda yağmur, dalga, saat tıkırtısı gibi arka plan sesleri var, "Ortam" ile ayarlanır. **Kapının ardı**nda "Kapıdan gir"e bas ya da kafanı kapıdan içeri sürükle. Efekt az gelirse Yankı ve Ses %200'e kadar çıkar.
+**Overthink** grubundaki mekânlarda yağmur, dalga, saat tıkırtısı gibi arka plan sesleri var, "Ortam" ile ayarlanır. **Kapının ardı**nda "Kapıdan gir"e bas ya da kafanı kapıdan içeri sürükle. **Yağmurda araba**da "Arabadan çık" seni kapıları kapalı arabanın dışına koyar. Efekt az gelirse Yankı ve Ses %200'e kadar çıkar.
+
+**İzle:** Overthink mekânlarında ve Kapının ardında tam ekran, hareketli bir sahne açar. Çalan şarkının adı sahnenin içinde görünür. Sağ ve sol ok yer değiştirir, Esc çıkar. Şarkı adı Mac'te Spotify ve Müzik'ten, Windows'ta medya tuşlarına yanıt veren her uygulamadan gelir. Mac ilk seferde izin sorar, vermezsen sahne saati gösterir.
 
 **AirPods takibi** (isteğe bağlı, yalnızca Mac): Başını çevirince sahne yerinde kalır, yürüyünce mekânda ilerlersin. Sahne yönü kayarsa "Sahneye bakıyorum"a bas. Denetim Merkezi'ndeki Uzamsal Ses'i kapat, iki efekt üst üste binmesin.
 
@@ -55,5 +57,7 @@ Yağız Çümen: [GitHub](https://github.com/yagizcumen), [LinkedIn](https://www
 | `src/engine.js`, `src/worklets.js` | Canlı ses zinciri, tampon, sınırlayıcı, baş takibi |
 | `src/tracker.js`, `native/airpods.c` | Sensör okuma, adım algılama |
 | `src/main.js` | Sistem sesini yakalama |
+| `src/sahne.js` | İzleme sahneleri |
+| `src/calan.js` | Çalan şarkının adı |
 
 `native/airpods.node`'u yeniden derlemek için: `clang -bundle -undefined dynamic_lookup -Inative/napi native/airpods.c -o native/airpods.node`

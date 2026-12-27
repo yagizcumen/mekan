@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('kopru', {
   renk: c => ipcRenderer.invoke('renk', c), ac: k => ipcRenderer.invoke('ac', k),
   takip: a => ipcRenderer.invoke('takip', a), hareket: dinle('hareket'),
   gunluk: m => ipcRenderer.send('gunluk', String(m).slice(0, 300)), koru: dinle('koru'),
+  calan: a => ipcRenderer.invoke('calan', a), sarki: dinle('sarki'),
   guncel: { durum: () => ipcRenderer.invoke('guncel'), bak: () => ipcRenderer.invoke('guncel-bak'), kur: () => ipcRenderer.invoke('guncel-kur'), var: dinle('guncel'), ilerleme: dinle('guncel-ilerleme') },
   pcm: dinle('pcm'), yeniden: dinle('yeniden'), hata: dinle('yakalama-hata')
 });

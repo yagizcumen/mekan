@@ -1,5 +1,13 @@
 # Sürümler
 
+## 1.7.0
+
+- Kendi mekânını kaydet: odanın yankısını ölç, müziğini orada dinle
+- Beklenmedik anlar: metroya tren giriyor, araba tünele dalıyor, vapur düdük çalıyor. Birkaç dakikada bir, haber vermeden
+- Çatı katında pencereyi aç, vapurda üst güverteye çık, otobüsten molada in
+- Uyku: müzik yavaşça uzaklaşıyor, ışıklar tek tek sönüyor, sonunda şarkı duruyor
+- Kulüpten hamama bütün mekânların artık izlenebilir bir sahnesi var
+
 ## 1.6.0
 
 - Overthink mekânlarını artık tam ekran izleyebiliyorsun
@@ -16,7 +24,7 @@
 
 ## 1.4.0
 
-- Taverna, türkü bar, düğün salonu ve cami eklendi
+- Taverna, türkü bar, düğün salonu ve tapınak eklendi
 - Yeni sürüm çıkınca uygulama haber veriyor, indirip kendisi kuruyor
 
 ## 1.3.0

@@ -7,10 +7,11 @@
 body{height:100vh;display:grid;grid-template:"liste plan" 1fr "alt alt" auto / minmax(270px,31%) 1fr;background:var(--bg);color:var(--ink);font:15px/1.5 Metin,sans-serif;transition:background-color .5s,color .3s;user-select:none;overflow:hidden}
 .tutamac{position:fixed;inset:0 0 auto;height:40px;-webkit-app-region:drag}
 #ust{position:fixed;z-index:1;top:8px;left:calc(max(270px,31%) + 16px);display:flex;gap:8px;-webkit-app-region:no-drag}
-#surum,#turAc{border:1.5px solid transparent;background:none;border-radius:6px;padding:2px 10px;font-size:13px;cursor:pointer;opacity:.8}
-#turAc{opacity:1;border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+#surum,#turAc,#uykuAc{border:1.5px solid transparent;background:none;border-radius:6px;padding:2px 10px;font-size:13px;cursor:pointer;opacity:.8}
+#turAc,#uykuAc{opacity:1;border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
 #turAc[hidden]{display:none}
-#surum:hover,#turAc:hover{opacity:1;border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+#uykuAc.acik{background:var(--ink);color:var(--bg);font-variant-numeric:tabular-nums}
+#surum:hover,#turAc:hover,#uykuAc:hover{opacity:1;border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
 #surum.yeni{opacity:1;background:var(--isik);color:var(--bg);font-weight:600}
 #surum:disabled{cursor:default}
 button,input,select{font:inherit;color:inherit}
@@ -20,7 +21,7 @@ nav{grid-area:liste;padding:52px 0 8px 32px;display:flex;flex-direction:column;m
 #grup button{border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);background:none;border-radius:6px;padding:5px 10px;cursor:pointer}
 #grup button:hover{border-color:var(--ink)}
 #grup button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-#ruhlar[hidden],#liste[hidden]{display:none!important}
+#ruhlar[hidden],#liste[hidden],#yeni[hidden]{display:none!important}
 #liste,#ruhlar{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
 #ruhlar{justify-content:flex-start;gap:1.4vh}
 :is(#liste,#ruhlar) button{all:unset;cursor:pointer;font:500 clamp(20px,3.8vh,36px)/1.08 Afis,sans-serif;opacity:.72;transform-origin:left center;transition:opacity .15s,font-weight .25s}
@@ -69,7 +70,7 @@ dialog h2{font:800 32px/1.1 Afis,sans-serif;margin-bottom:10px}
 dialog ol{padding-left:20px;margin:14px 0}dialog li{margin:10px 0}
 dialog button,dialog select{border:1.5px solid var(--bg);background:none;border-radius:6px;padding:5px 10px;max-width:100%}
 dialog button:hover{border-color:var(--bg);background:color-mix(in srgb,var(--bg) 12%,transparent)}
-dialog form>div{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+dialog form>div:last-child{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
 @media (max-width:1000px){footer{gap:14px;padding-inline:20px}#ac{min-width:104px;padding-inline:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 #imza{position:fixed;right:32px;bottom:9px;font-size:13px;line-height:20px;display:flex;gap:12px}
@@ -77,3 +78,11 @@ dialog form>div{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
 #imza button:hover{color:var(--isik)}
 #imza button:focus-visible{outline:2px solid var(--isik);outline-offset:3px}
 @media (max-width:1000px){#imza{right:20px}}
+#liste.kisa{flex:0 1 auto;justify-content:flex-start;gap:1.4vh;overflow-y:auto;margin-bottom:18px}
+#yeni p{max-width:30ch;margin-bottom:14px}
+#yeni button{border:0;border-radius:6px;padding:9px 16px;background:var(--isik);color:var(--bg);font-weight:600;cursor:pointer}
+#olc label{display:grid;grid-template-columns:92px 1fr;align-items:center;margin:8px 0}
+#olc input{border:1.5px solid var(--bg);background:none;border-radius:6px;padding:5px 10px;min-width:0;user-select:text}
+#olc input::placeholder{color:inherit;opacity:.55}
+#olc progress{width:100%;height:10px;margin-top:10px;accent-color:var(--bg)}
+#olcDurum:not(:empty){margin-top:12px;font-weight:600}

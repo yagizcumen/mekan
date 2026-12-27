@@ -103,6 +103,7 @@
 
   // Geç kuyruğun enerjisi: Barron'un düzeltilmiş kuramı
   function lateE(v, d, py) {
+    if (v.ir) return Math.min(9, v.oran * (d / nokta(v, v.pos).d) ** 2); // ölçülmüş oda: oran kayıttan gelir
     const rt = (v.rt[1] + v.rt[2]) / 2, vol = v.W * (v.duvar || v.L) * v.H, dc2 = 0.057 * 0.057 * v.Q * vol / rt;
     return 10 ** ((v.kis || 0) / 10) * Math.min(9, v.acik !== undefined ? 10 ** (v.acik / 10) * (0.5 + py) : d * d / dc2 * Math.exp(-0.04 * d / rt) * 10 ** ((v.trim + 1.5) / 10));
   }
@@ -117,14 +118,19 @@
   function makeLate(v, opt) {
     const sr = opt.sr, T = !!opt.takip, nc = T ? 3 : 2, r = rng(1234), tmix = tMix(v);
     const eMax = v.echo ? Math.max(...v.echo.map(e => (e.t + 4 * e.w) / 1000)) : 0;
-    const n = Math.ceil(sr * Math.max(Math.min(5.5, Math.max(v.rt[0], v.rt[1]) * 1.05), eMax)), late = Array.from({ length: nc }, () => new Float32Array(n));
+    const n = v.ir ? Math.floor(v.ir.length * sr / v.irsr) : Math.ceil(sr * Math.max(Math.min(5.5, Math.max(v.rt[0], v.rt[1]) * 1.05), eMax)), late = Array.from({ length: nc }, () => new Float32Array(n));
     const e0 = lateE(v, nokta(v, v.pos).d, v.pos[1]), dec3 = T ? decoder(sr) : null, cE = T ? compE(dec3, sr) : null;
     const cm = gauss(n, r), fx = [250, 1000, 4000].map(f => Math.exp(-2 * Math.PI * f / sr));
     const kc = T ? [0, 0, 0, 0] : [0.85, 0.3, 0, 0], hf = [1, 1, 0.8, 0.5], oG = kc.map(k => Math.sqrt(1 - k * k)), dec = v.rt.map(q => Math.exp(-6.9078 / (q * sr)));
     const f = Math.min(n >> 1, Math.floor(sr * (n > 4 * sr ? 1.2 : 0.05))), on = Math.max(1, tmix * sr);
     for (let c = 0; c < nc; c++) {
       const own = gauss(n, r), t = late[c], p = fx[1]; let v1 = 1, v2 = 1, v3 = 1, v4 = 1, a0 = 0, a1 = 0, a2 = 0, b0 = 0, b1 = 0, b2 = 0, l = 0, e = 0;
-      for (let i = 0; i < n; i++) {
+      if (v.ir) { // ölçülmüş yanıt: her kulağa hafifçe farklı saçılarak verilir, yoksa kafanın ortasında kalır
+        const a = v.irsr / sr, x = own; for (let i = 0; i < n; i++) { const u = i * a, j = Math.floor(u); x[i] = v.ir[j] + ((v.ir[j + 1] || 0) - v.ir[j]) * (u - j); }
+        const dq = rng(91 + c * 7), D = Array.from({ length: 22 }, (_, k) => [k ? Math.floor(dq() * sr * 0.009) : 0, k ? (dq() < 0.5 ? -1 : 1) * 0.42 * Math.exp(-k / 9) : 0.8]);
+        for (const [m, w] of D) for (let i = m; i < n; i++) t[i] += x[i - m] * w;
+        for (let i = 0; i < n; i++) { l = (1 - p) * t[i] + p * l; e += l * l; }
+      } else for (let i = 0; i < n; i++) {
         const o = own[i], q = cm[i];
         a0 = (1 - fx[0]) * o + fx[0] * a0; a1 = (1 - fx[1]) * o + fx[1] * a1; a2 = (1 - fx[2]) * o + fx[2] * a2;
         b0 = (1 - fx[0]) * q + fx[0] * b0; b1 = (1 - fx[1]) * q + fx[1] * b1; b2 = (1 - fx[2]) * q + fx[2] * b2;

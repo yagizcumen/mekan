@@ -140,6 +140,7 @@ class Ortam extends AudioWorkletProcessor {
       this.k ||= Array.from({ length: 9 }, (_, i) => ({ f: i % 3 ? 95 + 9 * i : 185 + 7 * i, p: R(), pan: 0.1 + 0.1 * i, kal: 0, e: 0, h: 0, z: [0, 0, 0, 0], F: [500, 1500], q: R() * 6 }));
       for (const s of this.k) { s.kal -= dt; if (s.kal <= 0) { s.q -= 1; const sus = s.q < 0; if (sus) s.q = 5 + 14 * R(); s.kal = sus ? 0.7 + 2.5 * R() : 0.1 + 0.16 * R(); s.h = sus ? 0 : 0.4 + 0.6 * R(); s.d = 0.92 + 0.2 * R(); s.F = [300 + 480 * R(), 850 + 1300 * R()]; }
         s.kf = s.F.map(f => [2 * 0.985 * Math.cos(2 * Math.PI * f / sr), -0.985 * 0.985]); } }
+    if (T === 'mola') { if (sans(0.18)) this.cin(3000 + 900 * R(), 0.05, 0.012, R(), 0.2); this.ck ||= [0, 1, 2].map(i => ({ f: 3900 + i * 420, p: [0.15, 0.8, 0.95][i], q: R() * 3 })); for (const c of this.ck) { c.q -= dt; if (c.q < 0) { c.n = (c.n || 0) + 1; c.q = c.n % 4 ? 0.055 : 0.5 + 1.6 * R(); this.cin(c.f, 0.011, 0.007, c.p, 0); } } }
     if (T === 'otobus' && sans(0.45)) { const g = 0.05 + 0.08 * R(); this.cin(48 + 20 * R(), 0.05, g, 0.45, 0); this.cin(75 + 20 * R(), 0.035, g * 0.6, 0.6, 0); }
     if (T === 'su' && sans(2.2)) this.cin(280 + 520 * R(), 0.03 + 0.05 * R(), 0.02 * R(), R(), 1);
     for (let i = 0; i < N; i++, this.n++) {
@@ -149,6 +150,8 @@ class Ortam extends AudioWorkletProcessor {
       else if (T === 'cati') { l = this.lp(0, a, 1500) * 0.05 + this.lp(1, a, 260) * 0.22; r = this.lp(2, b, 1500) * 0.05 + this.lp(3, b, 260) * 0.22; }
       else if (T === 'otobus') { const h = 0.006 * Math.sin(2 * Math.PI * 62 * tt + 0.6 * Math.sin(tt * 0.5)) + 0.003 * Math.sin(2 * Math.PI * 124 * tt), m = 0.8 + 0.2 * Math.sin(tt * 0.19); l = this.lp(0, a, 140) * 0.34 * m + this.lp(1, a, 700) * 0.02 + h; r = this.lp(2, b, 140) * 0.34 * m + this.lp(3, b, 700) * 0.02 + h; }
       else if (T === 'vapur') { const v = 0.75 + 0.25 * Math.sin(2 * Math.PI * 2.1 * tt), h = v * (0.006 * Math.sin(2 * Math.PI * 41 * tt) + 0.005 * Math.sin(2 * Math.PI * 82 * tt) + 0.002 * Math.sin(2 * Math.PI * 123 * tt)), m = 0.6 + 0.4 * Math.sin(tt * 0.62) * Math.sin(tt * 0.23); l = this.lp(0, a, 90) * 0.2 + (this.lp(1, a, 1300) - this.lp(2, a, 220)) * 0.075 * m + h; r = this.lp(3, b, 90) * 0.2 + (this.lp(4, b, 1300) - this.lp(5, b, 220)) * 0.045 * m + h; }
+      else if (T === 'guverte') { const m = 0.55 + 0.45 * Math.sin(tt * 0.41) * Math.sin(tt * 0.19), d = 0.6 + 0.4 * Math.sin(tt * 0.62) * Math.sin(tt * 0.23), f = 260 + 480 * m, h = 0.004 * Math.sin(2 * Math.PI * 41 * tt) + 0.003 * Math.sin(2 * Math.PI * 82 * tt); l = (this.lp(0, a, f) - this.lp(1, a, 100)) * 0.17 * (0.3 + m) + (this.lp(2, a, 2400) - this.lp(3, a, 300)) * 0.05 * d + h; r = (this.lp(4, b, f) - this.lp(5, b, 100)) * 0.17 * (0.3 + m) + (this.lp(6, b, 2400) - this.lp(7, b, 300)) * 0.06 * d + h; }
+      else if (T === 'mola') { const h = (0.007 * Math.sin(2 * Math.PI * 28 * tt) + 0.008 * Math.sin(2 * Math.PI * 56 * tt) + 0.003 * Math.sin(2 * Math.PI * 112 * tt)) * (0.85 + 0.15 * Math.sin(2 * Math.PI * 7 * tt)); l = this.lp(0, a, 240) * 0.09 + (this.lp(1, a, 900) - this.lp(2, a, 250)) * 0.02 + h; r = this.lp(3, b, 240) * 0.09 + (this.lp(4, b, 900) - this.lp(5, b, 250)) * 0.02 + h; }
       else if (T === 'ruzgar') { const m = 0.5 + 0.5 * Math.sin(tt * 0.31) * Math.sin(tt * 0.17 + 1), f = 220 + 420 * m; l = (this.lp(0, a, f) - this.lp(1, a, 110)) * 0.13 * (0.3 + m); r = (this.lp(2, b, f) - this.lp(3, b, 110)) * 0.13 * (0.3 + m); }
       else if (T === 'dalga') for (let k = 0; k < 3; k++) { const P = [9.3, 12.7, 7.9][k], u = (tt / P + k * 0.37) % 1, e = u < 0.3 ? (u / 0.3) ** 2 : Math.exp(-(u - 0.3) * 6) * (1 - u) / 0.7, f = 350 + 3200 * e, p = [0.3, 0.55, 0.75][k];
         const w = this.lp(k * 2, k & 1 ? b : a, f) - this.lp(k * 2 + 1, k & 1 ? b : a, 130); l += w * e * 0.17 * (1 - p); r += w * e * 0.17 * p; }
@@ -165,3 +168,14 @@ class Ortam extends AudioWorkletProcessor {
   }
 }
 registerProcessor('ortam', Ortam);
+
+// Kendi mekânını kaydederken mikrofonu, süpürmeyle aynı saatte dinler
+class Kayitci extends AudioWorkletProcessor {
+  constructor() { super(); this.b = new Float32Array(4096); this.n = 0; this.port.onmessage = ({ data: d }) => { if (d.dur) this.son = true; else this.bas = d.bas; }; }
+  process([g]) {
+    if (this.son) return false; if (this.bas === undefined) return true; const x = g[0];
+    for (let i = 0; i < 128; i++) { if (currentFrame + i < this.bas) continue; this.b[this.n++] = x ? x[i] : 0; if (this.n === 4096) { this.port.postMessage(this.b); this.b = new Float32Array(4096); this.n = 0; } }
+    return true;
+  }
+}
+registerProcessor('kayitci', Kayitci);

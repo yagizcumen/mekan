@@ -6,7 +6,7 @@ let ver = () => {}, gunluk = () => {}, son = '', acik = false, ps = null, soruld
 const birlestir = (ad, kim) => { ad = String(ad || '').replace(/\s+/g, ' ').trim().slice(0, 160); kim = String(kim || '').replace(/\s+/g, ' ').trim().slice(0, 100); return ad && kim ? `${kim} · ${ad}` : ad; };
 const yaz = s => { son = s; if (acik) ver(s); };
 const JXA = `(() => { for (const id of ['com.spotify.client', 'com.apple.Music']) { try { const a = Application(id); if (!a.running() || a.playerState() !== 'playing') continue; return JSON.stringify([a.currentTrack.name(), a.currentTrack.artist()]); } catch (e) {} } return '[]'; })()`;
-const PS = `
+const PS_BAS = `
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $T = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType=WindowsRuntime]
@@ -14,6 +14,7 @@ $P = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProper
 $A = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation\`1' } | Select-Object -First 1
 function Bekle($o, $t) { $k = $A.MakeGenericMethod($t).Invoke($null, @($o)); if ($k.Wait(3000)) { $k.Result } }
 $yonetici = Bekle ($T::RequestAsync()) $T
+`, PS = PS_BAS + `
 $eski = $null
 while ($true) {
   $j = '[]'
@@ -42,4 +43,10 @@ function izle(a) {
     p.on('error', e => gunluk('sarki sureci: ' + e.message)); p.on('exit', () => { if (ps === p) ps = null; });
   }
 }
-module.exports = { kur, izle, birlestir, coz, PS, JXA };
+// Uyku sonunda çalanı duraklatır. Başaramazsa Mekân müziği kendi susturmaya devam eder.
+const DUR_JXA = `(() => { for (const id of ['com.spotify.client', 'com.apple.Music']) { try { const a = Application(id); if (a.running() && a.playerState() === 'playing') a.pause(); } catch (e) {} } })()`;
+const DUR_PS = PS_BAS + `$yonetici.GetSessions() | Where-Object { $_.GetPlaybackInfo().PlaybackStatus -eq 'Playing' } | ForEach-Object { [void](Bekle ($_.TryPauseAsync()) ([bool])) }`;
+const duraklat = () => new Promise(r => { const k = h => { if (h) gunluk('duraklatma: ' + h.message.slice(0, 200)); r(!h); };
+  if (process.platform === 'darwin') execFile('/usr/bin/osascript', ['-l', 'JavaScript', '-e', DUR_JXA], { timeout: 20000 }, k);
+  else if (process.platform === 'win32') execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(DUR_PS, 'utf16le').toString('base64')], { timeout: 20000, windowsHide: true }, k); else r(false); });
+module.exports = { duraklat, kur, izle, birlestir, coz, PS, JXA };

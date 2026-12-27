@@ -148,10 +148,12 @@ app.whenReady().then(() => {
   ipcMain.handle('durdur', durdur);
   ipcMain.handle('guncel', async () => ({ surum: app.getVersion(), ...guncelSonuc() })); ipcMain.handle('guncel-bak', () => guncelBak(true)); ipcMain.handle('guncel-kur', guncelKur);
   setTimeout(guncelBak, 6000); setInterval(guncelBak, 4 * 3600e3);
-  calan.kur(s => gonder('sarki', s), gunluk); ipcMain.handle('calan', (_, a) => calan.izle(!!a));
+  calan.kur(s => gonder('sarki', s), gunluk); ipcMain.handle('calan', (_, a) => calan.izle(!!a)); ipcMain.handle('duraklat', () => calan.duraklat());
+  let ekran = null; ipcMain.handle('ekran', (_, a) => { if (ekran !== null) { powerSaveBlocker.stop(ekran); ekran = null; } if (a) ekran = powerSaveBlocker.start('prevent-display-sleep'); }); // izlerken ekran kararmasın
+  ipcMain.handle('mikrofon', () => MAC ? require('electron').systemPreferences.askForMediaAccess('microphone') : true);
   ipcMain.handle('takip', (_, a) => takip(a));
   ipcMain.handle('renk', (_, c) => { if (!win) return; win.setBackgroundColor(c.bg); if (!MAC) try { win.setTitleBarOverlay({ color: c.bg, symbolColor: c.ink, height: 40 }); } catch {} });
-  const LINK = { github: 'https://github.com/yagizcumen', linkedin: 'https://www.linkedin.com/in/yagizcumen', indir: G.SAYFA, hareket: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Motion', izin: 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture', ses: 'ms-settings:sound', kablo: 'https://vb-audio.com/Cable/' };
+  const LINK = { github: 'https://github.com/yagizcumen', linkedin: 'https://www.linkedin.com/in/yagizcumen', indir: G.SAYFA, hareket: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Motion', izin: 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture', ses: 'ms-settings:sound', mikrofon: MAC ? 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone' : 'ms-settings:privacy-microphone', kablo: 'https://vb-audio.com/Cable/' };
   ipcMain.handle('ac', (_, k) => LINK[k] && shell.openExternal(LINK[k]));
   powerMonitor.on('resume', () => rec && gonder('yeniden'));
   ipcMain.on('gunluk', (_, m) => gunluk(m)); gunluk(`acildi ${app.getVersion()} ${process.platform} ${os.release()} ${os.cpus().length}x ${os.cpus()[0]?.model} ram ${Math.round(os.totalmem() / 1048576)} MB`); setInterval(nobetci, 5000);

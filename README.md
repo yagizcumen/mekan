@@ -24,7 +24,15 @@ Başlat'a bas, mekân seç, plandaki kafanı sürükle. "Orijinali dinle"yi bas�
 
 **Overthink** grubundaki mekânlarda yağmur, dalga, saat tıkırtısı gibi arka plan sesleri var, "Ortam" ile ayarlanır. **Kapının ardı**nda "Kapıdan gir"e bas ya da kafanı kapıdan içeri sürükle. **Yağmurda araba**da "Arabadan çık" seni kapıları kapalı arabanın dışına koyar. Efekt az gelirse Yankı ve Ses %200'e kadar çıkar.
 
-**İzle:** Overthink mekânlarında ve Kapının ardında tam ekran, hareketli bir sahne açar. Çalan şarkının adı sahnenin içinde görünür. Sağ ve sol ok yer değiştirir, Esc çıkar. Şarkı adı Mac'te Spotify ve Müzik'ten, Windows'ta medya tuşlarına yanıt veren her uygulamadan gelir. Mac ilk seferde izin sorar, vermezsen sahne saati gösterir.
+**İzle:** Her mekânda tam ekran, hareketli bir sahne açar. Çalan şarkının adı sahnenin içinde görünür. Sağ ve sol ok yer değiştirir, Esc çıkar. Şarkı adı Mac'te Spotify ve Müzik'ten, Windows'ta medya tuşlarına yanıt veren her uygulamadan gelir. Mac ilk seferde izin sorar, vermezsen sahne saati gösterir.
+
+![Yağmurda araba sahnesi, teypte çalan şarkının adı](docs/araba.png)
+
+**Beklenmedik anlar:** Çoğu yerde birkaç dakikada bir bir şey olur: tren gelir, tünele girilir, gök gürler. İzlerken "Bir şey olsun" ile hemen çağırabilirsin. "Ortam" sıfırdaysa ya da uyku kuruluysa olmaz.
+
+**Uyku:** Üstteki "Uyku" düğmesi 15, 30, 45 ve 60 dakika arasında geçer. Son bölümde müzik uzaklaşır, sonunda çalan şarkı duraklatılır. Duraklatılamazsa Mekân onu susturmaya devam eder. Windows katman modunda müzik kısılmaz, yalnızca sonunda durur.
+
+**Kendi yerim:** Kulaklığı çıkar, hoparlörü aç. Mekân 7 saniyelik bir süpürme çalar, mikrofonla dinler ve odanın dürtü yanıtını hesaplar. Kayıt bilgisayarında kalır. Sessiz bir ortamda, hoparlörden bir iki metre uzakta daha iyi sonuç verir.
 
 **AirPods takibi** (isteğe bağlı, yalnızca Mac): Başını çevirince sahne yerinde kalır, yürüyünce mekânda ilerlersin. Sahne yönü kayarsa "Sahneye bakıyorum"a bas. Denetim Merkezi'ndeki Uzamsal Ses'i kapat, iki efekt üst üste binmesin.
 
@@ -58,6 +66,8 @@ Yağız Çümen: [GitHub](https://github.com/yagizcumen), [LinkedIn](https://www
 | `src/tracker.js`, `native/airpods.c` | Sensör okuma, adım algılama |
 | `src/main.js` | Sistem sesini yakalama |
 | `src/sahne.js` | İzleme sahneleri |
-| `src/calan.js` | Çalan şarkının adı |
+| `src/calan.js` | Çalan şarkının adı, uyku sonunda duraklatma |
+| `src/olay.js` | Beklenmedik anların sesleri |
+| `src/olcum.js` | Yankı ölçümü: süpürme, ters evrişim, sönüm süresi |
 
 `native/airpods.node`'u yeniden derlemek için: `clang -bundle -undefined dynamic_lookup -Inative/napi native/airpods.c -o native/airpods.node`

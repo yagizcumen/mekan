@@ -66,8 +66,13 @@
     // Overthink: koyu tonlu (koyu = tizlerin kısıldığı frekans), arka plan sesli (ortam) mekânlar
     { id: 'araba', grup: 'o', ad: 'Yağmurda araba', W: 1.5, L: 2.7, H: 1.25, spk: { s: 0.6, y: 0.25, h: 0.6 },
       rt: [0.2, 0.13, 0.1, 0.07], beta: { yan: 0.75, on: 0.75, arka: 0.5, tavan: 0.4, zemin: 0.3 },
-      Q: 3, trim: -2, mono: 0.1, bas: 4, pos: [0.22, 0.3], koyu: 6500, ortam: 'yagmur',
+      Q: 3, trim: -2, mono: 0.1, bas: 4, pos: [0.22, 0.3], koyu: 6500, ortam: 'yagmur', es: 'arabadis', gec: 'Arabadan çık',
       renk: { bg: '#1c3543', ink: '#eaf5fa', isik: '#ff937c' } },
+    // Kapıları kapalı arabanın dışı. kapali: camlardan ve saçtan geçebilen en yüksek frekans (yanında ve uzakta), listede görünmez
+    { id: 'arabadis', gizli: true, grup: 'o', ad: 'Arabanın dışı', hedef: 'Arabaya', W: 12, L: 15, H: 9, spk: { s: 0.7, y: 3, h: 0.9 },
+      rt: [0.6, 0.45, 0.35, 0.25], beta: { yan: 0, on: 0.25, arka: 0, tavan: 0, zemin: 0.45 },
+      Q: 3, acik: -13, mono: 0.9, bas: 6, pos: [0.5, 0.12], kapali: [520, 230], ortam: 'saganak', es: 'araba', gec: 'Arabaya bin',
+      renk: { bg: '#122a30', ink: '#e6f4f1', isik: '#ff937c' } },
     { id: 'bosev', grup: 'o', ad: 'Taşınmış ev', W: 5, L: 7, H: 2.8, spk: { s: 1.3, y: 0.7, h: 0.8 },
       rt: [1.5, 1.7, 1.4, 0.8], beta: { yan: 0.93, on: 0.93, arka: 0.93, tavan: 0.92, zemin: 0.85 },
       Q: 3, trim: -2, kis: -6, mono: 0.3, bas: 1, pos: [0.5, 0.6], koyu: 5500, ortam: 'saat',

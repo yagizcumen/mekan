@@ -8,8 +8,9 @@
 <nav><div id="grup" role="group" aria-label="Mekân türü"><button type="button" data-g="k">Kalabalık</button><button type="button" data-g="o">Overthink</button><button type="button" data-g="r">Ruh hâlim</button></div><div id="liste" role="radiogroup" aria-label="Mekân"></div><div id="ruhlar" role="radiogroup" aria-label="Ruh hâlin" hidden></div></nav>
 <main>
   <canvas id="plan" tabindex="0" role="application" aria-label="Mekân planı. Ok tuşlarıyla yerini değiştir."></canvas>
-  <div id="alt"><p id="bilgi" aria-live="polite"></p><button id="baska" type="button" hidden>Başka bir yer</button><button id="cikar" type="button" hidden>Beni yavaşça çıkar</button><button id="sonraki" type="button" hidden>Sonraki durak</button><button id="turBitir" type="button" hidden>Turu bitir</button><button id="kapi" type="button" hidden></button><button id="takip" type="button" aria-pressed="false" hidden>AirPods takibi</button><button id="ortala" type="button" hidden>Sahneye bakıyorum</button></div>
+  <div id="alt"><p id="bilgi" aria-live="polite"></p><button id="baska" type="button" hidden>Başka bir yer</button><button id="cikar" type="button" hidden>Beni yavaşça çıkar</button><button id="sonraki" type="button" hidden>Sonraki durak</button><button id="turBitir" type="button" hidden>Turu bitir</button><button id="izleAc" type="button" hidden>İzle</button><button id="kapi" type="button" hidden></button><button id="takip" type="button" aria-pressed="false" hidden>AirPods takibi</button><button id="ortala" type="button" hidden>Sahneye bakıyorum</button></div>
 </main>
+<div id="izle" hidden><canvas id="sahne" role="img"></canvas><div><p>Çıkmak için Esc. Sağ ve sol ok başka yere götürür.</p><button id="izleKapi" type="button" hidden></button></div></div>
 <aside id="uyari" hidden role="alert"><span></span><button type="button"></button></aside>
 <footer>
   <button id="ac" type="button" aria-pressed="false">Başlat</button>
@@ -31,5 +32,5 @@
   <p id="kabloDurum"></p>
   <div><button value="kapat">Kapat</button><button id="kabloAc" type="button">Tam moda geç</button></div>
 </form></dialog>
-<script src="venues.js"></script><script src="ir.js"></script><script src="engine.js"></script><script src="tracker.js"></script><script src="ruh.js"></script><script src="plan.js"></script><script src="app.js"></script>
+<script src="venues.js"></script><script src="ir.js"></script><script src="engine.js"></script><script src="tracker.js"></script><script src="ruh.js"></script><script src="plan.js"></script><script src="sahne.js"></script><script src="app.js"></script>
 </body></html>

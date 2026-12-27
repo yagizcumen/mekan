@@ -20,7 +20,7 @@ function kosul(ad) { const n = Buffer.from(ad), d = Buffer.alloc(Math.ceil(n.len
     const { devDependencies, scripts, ...temiz } = pj; fs.writeFileSync(path.join(S, 'package.json'), JSON.stringify(temiz));
     const [out] = await packager({ dir: S, out: D, name: 'Mekan', platform, arch, electronVersion: pj.devDependencies.electron, overwrite: true, prune: false,
       asar: { unpack: '**/*.node' }, icon: path.join(__dirname, 'icon'), appBundleId: 'com.yagizcumen.mekan', appCategoryType: 'public.app-category.music',
-      extendInfo: { NSAudioCaptureUsageDescription: 'Mekân, çalan müziğe seçtiğin mekânın akustiğini eklemek için sistem sesini dinler. Hiçbir şey kaydedilmez.', NSMotionUsageDescription: 'AirPods takibini açarsan başını çevirdiğinde ve yürüdüğünde ses de seninle hareket eder.', LSMinimumSystemVersion: '14.2' },
+      extendInfo: { NSAppleEventsUsageDescription: 'Mekân, izleme sahnesinde çalan şarkının adını göstermek için Spotify ya da Müzik\'e ne çaldığını sorar.', NSAudioCaptureUsageDescription: 'Mekân, çalan müziğe seçtiğin mekânın akustiğini eklemek için sistem sesini dinler. Hiçbir şey kaydedilmez.', NSMotionUsageDescription: 'AirPods takibini açarsan başını çevirdiğinde ve yürüdüğünde ses de seninle hareket eder.', LSMinimumSystemVersion: '14.2' },
       win32metadata: { CompanyName: 'Yağız Çümen', FileDescription: 'Mekan', ProductName: 'Mekan' } });
     fs.rmSync(S, { recursive: true });
     for (const f of fs.readdirSync(platform === 'darwin' ? path.join(out, 'Mekan.app/Contents/Resources') : path.join(out, 'locales')))

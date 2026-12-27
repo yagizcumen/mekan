@@ -32,7 +32,7 @@ Başlat'a bas, mekân seç, plandaki kafanı sürükle. "Orijinali dinle"yi bas�
 
 **Şarkılar hep bir yerlere aittir zaten:** Bir şarkı çalarken "Buraya ait"e bas, istersen bir cümle yaz. Şarkı yeniden çalınca Mekân oraya geçer, bitince eski yerine döner. Cümlen sahnede şarkının adıyla dönüşümlü görünür. Hepsini üstteki "Şarkılar"dan görür, kaldırır ya da otomatik geçişi kapatırsın.
 
-**Özet:** O ay nerede ne kadar kaldığını, en çok dinlediğin şarkıları ve en geç saatini kart kart gösterir. Sayaç 1.8 ile başlar ve yalnızca ses gelirken işler. Bilgiler bu bilgisayarda durur, "Şarkılar"dan silebilirsin.
+**Özet:** Beş dakikadan uzun dinlediysen Mekân'ı kapatırken o seansın özeti açılır: ne kadar kaldın, hangi yollardan geçtin, hangi şarkıyla. "Kapat" ya da ikinci kez kapatmak uygulamayı kapatır, "Dinlemeye dön" geri götürür. Üstteki "Özet" o ana kadarkini gösterir. Seans diske yazılmaz. Kapanışta görmek istemezsen "Şarkılar"dan kapat.
 
 **Uyku:** Üstteki "Uyku" düğmesi 15, 30, 45 ve 60 dakika arasında geçer. Son bölümde müzik uzaklaşır, sonunda çalan şarkı duraklatılır. Duraklatılamazsa Mekân onu susturmaya devam eder. Windows katman modunda müzik kısılmaz, yalnızca sonunda durur.
 
@@ -71,7 +71,7 @@ Yağız Çümen: [GitHub](https://github.com/yagizcumen), [LinkedIn](https://www
 | `src/main.js` | Sistem sesini yakalama |
 | `src/sahne.js` | İzleme sahneleri |
 | `src/calan.js` | Çalan şarkının adı, uyku sonunda duraklatma |
-| `src/hatira.js` | Şarkı bağları, aylık sayaç, özet kartları |
+| `src/hatira.js` | Şarkı bağları, seans ve özet kartları |
 | `src/olay.js` | Beklenmedik anların sesleri |
 | `src/olcum.js` | Yankı ölçümü: süpürme, ters evrişim, sönüm süresi |
 

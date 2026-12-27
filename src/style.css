@@ -94,7 +94,6 @@ dialog form>div:last-child{display:flex;justify-content:flex-end;gap:10px;margin
 #sarkiListe b,#sarkiListe span{display:block;overflow-wrap:anywhere}
 .tik{display:flex;gap:10px;align-items:center;margin:12px 0;cursor:pointer}
 .tik input{width:18px;height:18px;accent-color:var(--bg)}
-#sayacSil{margin-right:auto}
 #ozet{position:fixed;inset:0;z-index:5;background:#000;-webkit-app-region:no-drag}
 #ozet[hidden]{display:none}
 #ozet canvas{display:block;width:100%;height:100%;cursor:pointer}

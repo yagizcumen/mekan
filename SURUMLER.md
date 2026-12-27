@@ -1,5 +1,11 @@
 # Sürümler
 
+## 1.8.1
+
+- Özet artık seanslık: Mekân'ı kapatırken o gece nerede kaldığını, yolunu ve şarkını gösteriyor
+- Aylık özet ve aylık sayaç kaldırıldı
+- Özeti kapanışta istemiyorsan "Şarkılar"dan kapatabilirsin
+
 ## 1.8.0
 
 - Şarkılar hep bir yerlere aittir zaten: bir şarkıyı bir yere bağla, yeniden çalınca Mekân seni oraya götürsün

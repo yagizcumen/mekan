@@ -56,17 +56,12 @@ const baglar = () => Object.values(B).sort((a, b) => b.t - a.t);
 function sarkiListe() {
   const l = baglar(), u = $('#sarkiListe'); $('#sarkiBos').hidden = !!l.length; u.replaceChildren(...l.map(b => { const li = document.createElement('li'), y = document.createElement('div'), a = document.createElement('b'), n = document.createElement('span'), g = document.createElement('button'), k = document.createElement('button'), v = VENUES.find(x => x.id === b.m);
     a.textContent = b.s; n.textContent = (v ? v.ad : b.ad) + (b.not ? `. “${b.not}”` : ''); y.append(a, n); g.type = k.type = 'button'; g.textContent = 'Git'; g.disabled = !v; g.onclick = () => { $('#sarkilar').close(); turDur(); ruh = null; gorunum = null; sec(b.m); }; k.textContent = 'Kaldır'; k.onclick = () => { delete B[Hatira.anahtar(b.s)]; bagSakla(); sarkiListe(); bagGoster(); bilgi(); }; li.append(y, g, k); return li; })); }
-$('#sarkiAc').onclick = () => { sarkiListe(); $('#gotur').checked = D.gotur !== false; $('#sarkilar').showModal(); }; $('#gotur').onchange = e => { D.gotur = e.target.checked; sakla(); };
+$('#sarkiAc').onclick = () => { sarkiListe(); $('#gotur').checked = D.gotur !== false; $('#kapanis').checked = D.kapanis !== false; $('#sarkilar').showModal(); }; $('#gotur').onchange = e => { D.gotur = e.target.checked; sakla(); }; $('#kapanis').onchange = e => { D.kapanis = e.target.checked; sakla(); ozetliAyar(); };
 
-// Sayaç: yalnızca ses gerçekten gelirken işler, beş saniyede bir
-let sonSes = 0, sayT = Date.now(), sayKirli = 0; const ayOku = a => { try { return JSON.parse(localStorage['mekanAy.' + a] || 'null'); } catch { return null; } }, sayac = { ay: '', v: null };
-const ayYaz = () => { if (sayac.v && sayKirli) try { localStorage['mekanAy.' + sayac.ay] = JSON.stringify(sayac.v); sayKirli = 0; } catch {} };
-const aylar = () => Object.keys(localStorage).filter(k => k.startsWith('mekanAy.')).map(k => k.slice(8)).sort();
-setInterval(() => { const n = Date.now(), g = Math.min(10, (n - sayT) / 1000); sayT = n; if (!acik || !V || n - sonSes > 6000) return ayYaz(); const d = new Date(), ay = Hatira.ayi(d);
-  if (ay !== sayac.ay) { ayYaz(); sayac.ay = ay; sayac.v = ayOku(ay) || Hatira.bosAy(); for (const e of aylar().slice(0, -14)) localStorage.removeItem('mekanAy.' + e); }
-  const y = ana(V); Hatira.ekle(sayac.v, g, d, y.id, y.ad, calan); if ((sayKirli += g) >= 30) ayYaz(); }, 5000);
-addEventListener('pagehide', ayYaz); let silEmin = 0;
-$('#sayacSil').onclick = () => { const b = $('#sayacSil'); if (Date.now() - silEmin > 4000) { silEmin = Date.now(); b.textContent = 'Silinsin mi? Geri gelmez'; setTimeout(() => { b.textContent = 'Dinleme sürelerini sil'; }, 4000); return; } for (const a of aylar()) localStorage.removeItem('mekanAy.' + a); sayac.ay = ''; sayac.v = null; sayKirli = 0; silEmin = 0; b.textContent = 'Silindi'; };
+// Seans: yalnızca ses gerçekten gelirken işler, beş saniyede bir. Diske yazılmaz.
+let sonSes = 0, sayT = Date.now(); const seans = Hatira.bos(); for (const k of Object.keys(localStorage)) if (k.startsWith('mekanAy.')) localStorage.removeItem(k); // 1.8.0'ın aylık sayacı
+setInterval(() => { const n = Date.now(), g = Math.min(10, (n - sayT) / 1000); sayT = n; if (!acik || !V || n - sonSes > 6000) return; const y = ana(V); Hatira.ekle(seans, g, n, y.id, y.ad, calan); ozetliAyar(); }, 5000);
+let ozetli = false; const ozetliAyar = () => { const v = D.kapanis !== false && seans.sn >= Hatira.EN_AZ; if (v !== ozetli) kopru.ozetli(ozetli = v); }; // ana süreç kapatmadan önce buna bakar
 
 // Özet: kartların arkasında o yerin sahnesi yaşar
 const ozSahne = new Sahne($('#ozetCv'), WIN); let oz = null;
@@ -80,15 +75,16 @@ ozSahne.ust = (g, W, H, t) => {
   if (k.liste) { g.font = '800 62px Afis,sans-serif'; const u = satirla(g, k.ust, w); u.forEach((s, i) => g.fillText(s, x, 218 + i * 64)); let y = 218 + u.length * 64 + 26; k.liste.forEach(([a, b], i) => { g.globalAlpha = f(0.4 + i * 0.25); g.fillStyle = '#fff'; g.font = '700 36px Metin,sans-serif'; g.fillText(kisalt(g, a, w), x, y); g.globalAlpha *= 0.82; g.font = '400 27px Metin,sans-serif'; g.fillText(kisalt(g, b, w), x, y + 38); y += 100; }); }
   else { g.font = '600 38px Metin,sans-serif'; g.fillText(kisalt(g, k.ust, w), x, 300); let b = 168, u; do { g.font = `900 ${b}px Afis,sans-serif`; u = satirla(g, k.buyuk, w); b -= 10; } while (b > 56 && (u.length > 2 || u.some(s => g.measureText(s).width > w))); b += 10; g.fillStyle = '#fff'; g.globalAlpha = f(0.35, 0.8); u.slice(0, 4).forEach((s, i) => g.fillText(kisalt(g, s, w), x, 330 + b * 0.88 + i * b * 0.98)); const y = 330 + b * 0.88 + (Math.min(4, u.length) - 1) * b * 0.98 + 74; g.globalAlpha = f(0.9); g.font = '500 36px Metin,sans-serif'; satirla(g, k.alt, w).forEach((s, i) => g.fillText(s, x, y + i * 46)); }
   g.globalAlpha = 1; };
-function ozetAc(ay) {
-  ayYaz(); const l = aylar(), bu = Hatira.ayi(new Date()), dolu = l.filter(a => (ayOku(a)?.sn || 0) >= Hatira.EN_AZ); ay ||= dolu.includes(bu) && new Date().getDate() > 7 ? bu : dolu.at(-1);
-  const kart = ay ? Hatira.ozetle(ay, ayOku(ay), baglar()) : []; if (!kart.length) return uyar('Özet için henüz yeterince dinlemedin. En az 10 dakika birikince burada olacak.');
-  const s = dolu.indexOf(ay); oz = { kart, i: 0, ay, once: dolu[s - 1] || (dolu.length > 1 ? dolu.at(-1) : null) }; $('#ozAy').hidden = !oz.once || oz.once === ay; if (oz.once) $('#ozAy').textContent = Hatira.ayAdi(oz.once); $('#ozet').hidden = false; ozGoster(); $('#ozIleri').focus(); }
-function ozGoster() { const k = oz.kart[oz.i], v = VENUES.find(x => x.id === k.sahne && Sahne.var(x)) || VENUES.find(x => x.id === 'vapur'); ozSahne.yakin = 0.5; ozSahne.ad(' '); /* tabelalar boş kalsın, yazının arkasında saat görünmesin */ ozSahne.ac(v); ozSahne.ustT = 0; $('#ozGeri').disabled = !oz.i; $('#ozIleri').textContent = oz.i === oz.kart.length - 1 ? 'Baştan' : 'İleri'; $('#ozetCv').setAttribute('aria-label', [k.ust, k.buyuk, k.alt, ...(k.liste || []).map(q => q.join(', '))].filter(Boolean).join('. ')); }
-const ozGit = n => { if (!oz) return; oz.i = (oz.i + n + oz.kart.length) % oz.kart.length; ozGoster(); }, ozKapat = () => { oz = null; $('#ozet').hidden = true; ozSahne.kapat(); $('#ozetAc').focus(); };
-$('#ozetAc').onclick = () => ozetAc(); $('#ozIleri').onclick = $('#ozetCv').onclick = () => ozGit(1); $('#ozGeri').onclick = () => ozGit(-1); $('#ozKapat').onclick = ozKapat; $('#ozAy').onclick = () => ozetAc(oz.once);
-$('#ozKaydet').onclick = () => { ozSahne.ustT = 9; setTimeout(() => $('#ozetCv').toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `mekan-${oz?.ay || 'ozet'}-${(oz?.i || 0) + 1}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }), 150); };
-document.addEventListener('keydown', e => { if (!oz) return; if (e.key === 'Escape') ozKapat(); else if (e.key === 'ArrowRight') ozGit(1); else if (e.key === 'ArrowLeft') ozGit(-1); });
+let cikZ = 0; const cik = () => kopru.cik(), oyala = () => { clearTimeout(cikZ); if (oz?.kapanis) cikZ = setTimeout(cik, 120000); }; // başında kimse yoksa iki dakika sonra kendisi kapanır
+function ozetAc(kapanis) {
+  const kart = Hatira.ozetle(seans, baglar(), kapanis); if (!kart.length) return kapanis ? cik() : uyar('Özet için henüz erken. Beş dakika dinleyince burada olacak.');
+  oz = { kart, i: 0, kapanis }; $('#ozVazgec').hidden = !kapanis; $('#ozet').hidden = false; ozGoster(); oyala(); (kapanis ? $('#ozKapat') : $('#ozIleri')).focus(); }
+kopru.kapaniyor(() => { if (izliyor) izle(false); for (const d of document.querySelectorAll('dialog[open]')) if (!olcuyor) d.close(); $('#uyari').hidden = true; ozetAc(true); });
+function ozGoster() { const k = oz.kart[oz.i], v = VENUES.find(x => x.id === k.sahne && Sahne.var(x)) || VENUES.find(x => x.id === 'vapur'); ozSahne.yakin = 0.5; ozSahne.ad(' '); /* tabelalar boş kalsın, yazının arkasında saat görünmesin */ ozSahne.ac(v); ozSahne.ustT = 0; $('#ozGeri').disabled = !oz.i; $('#ozIleri').disabled = oz.i === oz.kart.length - 1; $('#ozetCv').setAttribute('aria-label', [k.ust, k.buyuk, k.alt, ...(k.liste || []).map(q => q.join(', '))].filter(Boolean).join('. ')); }
+const ozGit = n => { if (!oz) return; oyala(); const i = oz.i + n; if (i < 0 || i >= oz.kart.length) return; oz.i = i; ozGoster(); }, ozBirak = () => { const k = oz?.kapanis; oz = null; clearTimeout(cikZ); if (k) kopru.vazgec(); $('#ozet').hidden = true; ozSahne.kapat(); $('#ozetAc').focus(); };
+$('#ozetAc').onclick = () => ozetAc(false); $('#ozIleri').onclick = $('#ozetCv').onclick = () => ozGit(1); $('#ozGeri').onclick = () => ozGit(-1); $('#ozKapat').onclick = () => oz?.kapanis ? cik() : ozBirak(); $('#ozVazgec').onclick = ozBirak;
+$('#ozKaydet').onclick = () => { ozSahne.ustT = 9; setTimeout(() => $('#ozetCv').toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `mekan-ozet-${new Date().toLocaleDateString('sv')}-${(oz?.i || 0) + 1}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }), 150); };
+document.addEventListener('keydown', e => { if (!oz) return; if (e.key === 'Escape') ozBirak(); else if (e.key === 'ArrowRight') ozGit(1); else if (e.key === 'ArrowLeft') ozGit(-1); });
 // Beklenmedik anlar: ilki 1-2,5 dakikada, sonra 3-7 dakikada bir. Ortam sıfırsa ve uyku kuruluyken olmaz.
 let olayZ, olayS, olayda = false;
 function olayKur(ilk) { clearTimeout(olayZ); if (OLAY[V.id]) olayZ = setTimeout(() => { if ((acik || izliyor) && D.ortam > 0 && !uyku) olayTetik(); olayKur(); }, (ilk ? 60 + 90 * Math.random() : 180 + 240 * Math.random()) * 1000); }
@@ -294,5 +290,3 @@ $('#olcBasla').onclick = async () => {
   } catch (e) { olcSoz(e.message || 'Kayıt olmadı, tekrar dene.'); $('#olcHazir').hidden = false; }
   finally { akis?.getTracks().forEach(t => t.stop()); try { await motor.ctx?.setSinkId(''); } catch {} olcuyor = false; $('#olcBasla').disabled = $('#olcKapat').disabled = false; }
 };
-// Ay bitince özet hazır der, bir kez
-{ const bu = Hatira.ayi(new Date()), g = aylar().filter(a => a < bu).at(-1); if (g && D.ozetDendi !== g && (ayOku(g)?.sn || 0) >= 3600) { D.ozetDendi = g; sakla(); setTimeout(() => uyar(`${Hatira.ayAdi(g)} özetin hazır.`, 'Aç', () => ozetAc(g)), 1500); } }

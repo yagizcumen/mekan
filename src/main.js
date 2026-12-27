@@ -104,11 +104,11 @@ async function guncelKur() {
   try {
     let son = -1; const d = await G.indir(getir, yeni, path.join(app.getPath('userData'), 'guncelleme'), o => { const y = Math.floor(o * 100); if (y !== son) { son = y; gonder('guncel-ilerleme', y); } });
     fs.writeFileSync(ISARET(), JSON.stringify({ surum: yeni.surum })); gunluk('guncelleme kuruluyor ' + yeni.surum);
-    await durdur(); takip(false); G.kur(d, process.platform, app.getPath('exe'), process.pid);
+    cikabilir = true; await durdur(); takip(false); G.kur(d, process.platform, app.getPath('exe'), process.pid);
     if (MAC) app.quit(); // Windows'ta kurulum programı uygulamayı kendisi kapatıp açar
     else setTimeout(() => app.quit(), 1500);
     return { tamam: true };
-  } catch (e) { kuruluyor = false; fs.rmSync(ISARET(), { force: true }); gunluk('guncelleme: ' + e.message); return { hata: e.message }; }
+  } catch (e) { kuruluyor = cikabilir = false; fs.rmSync(ISARET(), { force: true }); gunluk('guncelleme: ' + e.message); return { hata: e.message }; }
 }
 function guncelSonuc() { // önceki güncelleme gerçekten kuruldu mu
   try { const { surum } = JSON.parse(fs.readFileSync(ISARET())); fs.rmSync(ISARET(), { force: true }); fs.rmSync(path.join(app.getPath('userData'), 'guncelleme'), { recursive: true, force: true });
@@ -120,6 +120,10 @@ function winBildirim() { // Windows bildirim göstermek için Başlat kısayolun
   try { if (app.isPackaged && fs.existsSync(k)) shell.writeShortcutLink(k, 'update', { target: process.execPath, appUserModelId: 'com.yagizcumen.mekan' }); } catch {}
 }
 
+// Kapatırken önce seansın özeti gösterilir. İkinci kez kapatmak, güncelleme ve bilgisayarın kapanması hiç bekletmez.
+let ozetli = false, cikabilir = false;
+function once(e) { if (cikabilir || !ozetli || !win || win.isDestroyed() || win.webContents.isCrashed()) return false; e.preventDefault(); cikabilir = true; if (win.isMinimized()) win.restore(); win.show(); gonder('kapaniyor'); return true; }
+
 function pencere() {
   win = new BrowserWindow({
     width: 1080, height: 720, minWidth: 860, minHeight: 600, backgroundColor: '#3c0f4c', title: 'Mekân', show: false,
@@ -130,8 +134,8 @@ function pencere() {
   win.once('ready-to-show', () => win.show());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());
-  win.webContents.on('render-process-gone', () => { durdur(); win.reload(); }); // susturulmuş halde kalma
-  win.on('closed', () => { win = null; });
+  win.webContents.on('render-process-gone', () => { ozetli = cikabilir = false; durdur(); win.reload(); }); // susturulmuş halde kalma
+  win.on('close', once); win.on('closed', () => { win = null; }); for (const o of ['query-session-end', 'session-end']) win.on(o, () => { cikabilir = true; });
   win.loadURL('mekan://app/index.html');
 }
 
@@ -155,10 +159,12 @@ app.whenReady().then(() => {
   ipcMain.handle('renk', (_, c) => { if (!win) return; win.setBackgroundColor(c.bg); if (!MAC) try { win.setTitleBarOverlay({ color: c.bg, symbolColor: c.ink, height: 40 }); } catch {} });
   const LINK = { github: 'https://github.com/yagizcumen', linkedin: 'https://www.linkedin.com/in/yagizcumen', indir: G.SAYFA, hareket: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Motion', izin: 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture', ses: 'ms-settings:sound', mikrofon: MAC ? 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone' : 'ms-settings:privacy-microphone', kablo: 'https://vb-audio.com/Cable/' };
   ipcMain.handle('ac', (_, k) => LINK[k] && shell.openExternal(LINK[k]));
+  ipcMain.on('ozetli', (_, a) => { ozetli = a; }); ipcMain.on('cik', () => { cikabilir = true; app.quit(); }); ipcMain.on('vazgec', () => { cikabilir = false; });
+  powerMonitor.on('shutdown', () => { cikabilir = true; app.quit(); });
   powerMonitor.on('resume', () => rec && gonder('yeniden'));
   ipcMain.on('gunluk', (_, m) => gunluk(m)); gunluk(`acildi ${app.getVersion()} ${process.platform} ${os.release()} ${os.cpus().length}x ${os.cpus()[0]?.model} ram ${Math.round(os.totalmem() / 1048576)} MB`); setInterval(nobetci, 5000);
   pencere();
   app.on('activate', () => { if (!win) pencere(); });
 });
 app.on('window-all-closed', () => app.quit());
-app.on('before-quit', () => { calan.izle(false); durdur(); takip(false); });
+app.on('before-quit', e => { if (once(e)) return; calan.izle(false); durdur(); takip(false); });

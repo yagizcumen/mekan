@@ -1,29 +1,23 @@
-// Mekân'ın hafızası: şarkıların bağlı olduğu yerler ve aylık sayaç. Hepsi bu bilgisayarda durur.
+// Mekân'ın hafızası: şarkıların bağlı olduğu yerler ve o anki seans. Seans kaydedilmez, uygulama kapanınca unutulur.
 (function (root) {
   const anahtar = s => String(s || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
-  const iki = n => String(n).padStart(2, '0'), tarih = d => `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}`;
-  const geceye = d => { const g = new Date(d); g.setHours(g.getHours() - 6); return g; }; // sabah 6'ya kadar bir önceki gece sayılır
-  const ayi = d => tarih(geceye(d)).slice(0, 7), bosAy = () => ({ sn: 0, yer: {}, sarki: {}, gece: {}, ad: {}, gec: null });
-  function ekle(a, sn, d, yer, ad, sarki) {
-    a.sn += sn; a.yer[yer] = (a.yer[yer] || 0) + sn; a.ad[yer] = ad; const g = tarih(geceye(d)); a.gece[g] = (a.gece[g] || 0) + sn;
-    const dk = (d.getHours() * 60 + d.getMinutes() + 1080) % 1440; if (!a.gec || dk > a.gec.dk) a.gec = { dk, gece: g }; // 06.00'dan beri geçen dakika
-    if (sarki) { const q = a.sarki[sarki] ||= { sn: 0, yer: {} }; q.sn += sn; q.yer[yer] = (q.yer[yer] || 0) + sn; const l = Object.keys(a.sarki); if (l.length > 1500) { l.sort((x, y) => a.sarki[x].sn - a.sarki[y].sn); for (const k of l.slice(0, 300)) if (k !== sarki) delete a.sarki[k]; } }
-    return a; }
-  const sure = sn => { const dk = Math.round(sn / 60), s = Math.floor(dk / 60), k = dk % 60; return !s ? `${k} dakika` : k ? `${s} saat ${k} dakika` : `${s} saat`; };
-  const saat = dk => { const m = (dk + 360) % 1440; return `${iki(Math.floor(m / 60))}.${iki(m % 60)}`; };
-  const gun = g => new Date(g + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }), ayAdi = a => new Date(a + '-15T12:00:00').toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
-  const enler = (o, f = v => v) => Object.entries(o).sort((x, y) => f(y[1]) - f(x[1]));
-  const EN_AZ = 600;
+  const iki = n => String(n).padStart(2, '0'), saat = d => `${iki(d.getHours())}.${iki(d.getMinutes())}`, ARA = 3 * 3600e3, EN_AZ = 300;
+  const bos = () => ({ sn: 0, ilk: 0, son: 0, yol: [], sarki: {} });
+  function ekle(s, sn, t, yer, ad, sarki) { // üç saat sessizlikten sonra yeni seans başlar
+    if (s.son && t - s.son > ARA) Object.assign(s, bos()); s.ilk ||= t - sn * 1000; s.son = t; s.sn += sn;
+    const u = s.yol.at(-1); if (u?.yer === yer) u.sn += sn; else s.yol.push({ yer, ad, sn }); if (s.yol.length > 400) s.yol.shift();
+    if (sarki) { const q = s.sarki[sarki] ||= { sn: 0, yer: {} }; q.sn += sn; q.yer[ad] = (q.yer[ad] || 0) + sn; } return s; }
+  const sure = sn => { const dk = Math.max(1, Math.round(sn / 60)), h = Math.floor(dk / 60), k = dk % 60; return !h ? `${k} dakika` : k ? `${h} saat ${k} dakika` : `${h} saat`; };
   // Özet kartları: ust küçük satır, buyuk ana söz, alt açıklama, liste; sahne arkada görünen yer
-  function ozetle(ay, a, baglar = []) {
-    if (!a || a.sn < EN_AZ) return []; const y = enler(a.yer), ilk = y[0], k = [], geceler = enler(a.gece);
-    k.push({ sahne: ilk[0], ust: ayAdi(ay), buyuk: sure(a.sn), alt: geceler.length > 1 ? `${geceler.length} gece boyunca başka yerlerdeydin.` : 'Bir gecede bu kadar uzağa gittin.' });
-    k.push({ sahne: ilk[0], ust: 'En çok burada kaldın', buyuk: a.ad[ilk[0]], alt: `${sure(ilk[1])}.${y[1] ? ` Ardından ${y.slice(1, 3).map(q => a.ad[q[0]]).join(' ve ')}.` : ''}` });
-    const os = enler(a.sarki, v => v.yer[ilk[0]] || 0)[0]; if (os && (os[1].yer[ilk[0]] || 0) >= 60) k.push({ sahne: ilk[0], ust: `${a.ad[ilk[0]]} denince`, buyuk: os[0].split(' · ').slice(1).join(' · ') || os[0], alt: `${os[0].includes(' · ') ? os[0].split(' · ')[0] + '. ' : ''}Burada en çok bunu dinledin, ${sure(os[1].yer[ilk[0]])}.` });
-    if (a.gec && a.gec.dk >= 1080) k.push({ sahne: 'cati', ust: 'En geç saatin', buyuk: saat(a.gec.dk), alt: `${gun(a.gec.gece)} gecesi. Hâlâ ayaktaydın.` });
-    if (geceler.length > 1) k.push({ sahne: 'otobus', ust: 'En uzun gecen', buyuk: gun(geceler[0][0]), alt: `${sure(geceler[0][1])} dinledin.` });
-    const sl = enler(a.sarki, v => v.sn).filter(q => q[1].sn >= 60).slice(0, 5); if (sl.length > 2) k.push({ sahne: (y[1] || ilk)[0], ust: 'Ayın şarkıları', liste: sl.map(([s, v]) => [s, a.ad[enler(v.yer)[0][0]]]) });
-    if (baglar.length) k.push({ sahne: 'vapur', ust: 'Şarkılar hep bir yerlere aittir zaten', liste: baglar.slice(0, 5).map(b => [b.s, b.not ? `${b.ad}. “${b.not}”` : b.ad]) });
+  function ozetle(s, baglar = [], kapanis = false, simdi = new Date()) {
+    if (s.sn < EN_AZ) return []; const k = [], yol = [], top = {}; // yarım dakikadan kısa uğramalar yoldan sayılmaz
+    for (const y of s.yol) { (top[y.yer] ||= { yer: y.yer, ad: y.ad, sn: 0 }).sn += y.sn; if (y.sn < 30) continue; const u = yol.at(-1); if (u?.yer === y.yer) u.sn += y.sn; else yol.push({ ...y }); }
+    const yer = Object.values(top).sort((a, b) => b.sn - a.sn), ilk = yer[0], n = new Set(yol.map(y => y.yer)).size || 1, sl = Object.entries(s.sarki).filter(q => q[1].sn >= 30).sort((a, b) => b[1].sn - a[1].sn);
+    k.push({ sahne: yol[0]?.yer || ilk.yer, ust: `${saat(new Date(s.ilk))} ile ${saat(new Date(s.son))} arası`, buyuk: sure(s.sn), alt: `${n > 1 ? `${n} ayrı yerdeydin` : `${ilk.ad}, başka hiçbir yer`}${sl.length ? `, ${sl.length} şarkı dinledin` : ''}.` });
+    if (n > 1) { k.push({ sahne: ilk.yer, ust: 'En çok burada kaldın', buyuk: ilk.ad, alt: `${sure(ilk.sn)}.` }); const g = yol.length > 6 ? yol.slice(-6) : yol; k.push({ sahne: yol.at(-1).yer, ust: yol.length > 6 ? 'Son altı durağın' : 'Yolun', liste: g.map(y => [y.ad, sure(y.sn)]) }); }
+    if (sl.length) { const [ad, v] = sl[0], p = ad.split(' · '), y = Object.entries(v.yer).sort((a, b) => b[1] - a[1])[0][0], q = yer.find(x => x.ad === y); k.push({ sahne: q?.yer || ilk.yer, ust: 'Bu seansın şarkısı', buyuk: p.slice(1).join(' · ') || ad, alt: `${p.length > 1 ? p[0] + '. ' : ''}${y}, ${sure(v.sn)}.` }); }
+    const b = baglar.filter(x => x.t >= s.ilk); if (b.length) k.push({ sahne: b[0].m, ust: 'Şarkılar hep bir yerlere aittir zaten', liste: b.slice(0, 6).map(x => [x.s, x.not ? `${x.ad}. “${x.not}”` : x.ad]) });
+    if (kapanis) { const h = simdi.getHours(), gece = h >= 21 || h < 5; k.push({ sahne: yol.at(-1)?.yer || ilk.yer, ust: `Saat ${saat(simdi)}`, buyuk: gece ? 'İyi geceler.' : h < 11 ? 'Günaydın.' : 'Görüşürüz.', alt: `${yol.at(-1)?.ad || ilk.ad} seni bekler.` }); }
     return k; }
-  root.Hatira = { anahtar, ayi, bosAy, ekle, ozetle, sure, saat, ayAdi, tarih, geceye, EN_AZ }; if (typeof module !== 'undefined') module.exports = root.Hatira;
+  root.Hatira = { anahtar, bos, ekle, ozetle, sure, saat, EN_AZ }; if (typeof module !== 'undefined') module.exports = root.Hatira;
 })(typeof self !== 'undefined' ? self : globalThis);

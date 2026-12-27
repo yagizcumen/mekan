@@ -7,11 +7,11 @@
 body{height:100vh;display:grid;grid-template:"liste plan" 1fr "alt alt" auto / minmax(270px,31%) 1fr;background:var(--bg);color:var(--ink);font:15px/1.5 Metin,sans-serif;transition:background-color .5s,color .3s;user-select:none;overflow:hidden}
 .tutamac{position:fixed;inset:0 0 auto;height:40px;-webkit-app-region:drag}
 #ust{position:fixed;z-index:1;top:8px;left:calc(max(270px,31%) + 16px);display:flex;gap:8px;-webkit-app-region:no-drag}
-#surum,#turAc,#uykuAc{border:1.5px solid transparent;background:none;border-radius:6px;padding:2px 10px;font-size:13px;cursor:pointer;opacity:.8}
-#turAc,#uykuAc{opacity:1;border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+#surum,#turAc,#uykuAc,#sarkiAc,#ozetAc{border:1.5px solid transparent;background:none;border-radius:6px;padding:2px 10px;font-size:13px;cursor:pointer;opacity:.8}
+#turAc,#uykuAc,#sarkiAc,#ozetAc{opacity:1;border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
 #turAc[hidden]{display:none}
 #uykuAc.acik{background:var(--ink);color:var(--bg);font-variant-numeric:tabular-nums}
-#surum:hover,#turAc:hover,#uykuAc:hover{opacity:1;border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+#surum:hover,#turAc:hover,#uykuAc:hover,#sarkiAc:hover,#ozetAc:hover{opacity:1;border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
 #surum.yeni{opacity:1;background:var(--isik);color:var(--bg);font-weight:600}
 #surum:disabled{cursor:default}
 button,input,select{font:inherit;color:inherit}
@@ -46,7 +46,7 @@ footer button,aside button,dialog button,#alt button{border:1.5px solid color-mi
 footer button:hover,#alt button:hover,aside button:hover,dialog button:hover{border-color:var(--ink)}
 footer button:active,#orijinal.basili{background:var(--ink);color:var(--bg)}
 #alt button{padding:3px 11px}
-#takip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#takip[aria-pressed=true],#bagla[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 dialog button:disabled{opacity:.45;cursor:not-allowed}
 #ac{background:var(--isik);border-color:var(--isik);color:var(--bg);font:800 26px/1 Afis,sans-serif;padding:13px 24px;min-width:128px}
 #ac[aria-pressed=true]{background:none;color:var(--isik)}
@@ -81,8 +81,24 @@ dialog form>div:last-child{display:flex;justify-content:flex-end;gap:10px;margin
 #liste.kisa{flex:0 1 auto;justify-content:flex-start;gap:1.4vh;overflow-y:auto;margin-bottom:18px}
 #yeni p{max-width:30ch;margin-bottom:14px}
 #yeni button{border:0;border-radius:6px;padding:9px 16px;background:var(--isik);color:var(--bg);font-weight:600;cursor:pointer}
-#olc label{display:grid;grid-template-columns:92px 1fr;align-items:center;margin:8px 0}
-#olc input{border:1.5px solid var(--bg);background:none;border-radius:6px;padding:5px 10px;min-width:0;user-select:text}
-#olc input::placeholder{color:inherit;opacity:.55}
+#olc label,#bag label{display:grid;grid-template-columns:92px 1fr;align-items:center;margin:8px 0}
+#olc input,#bag input{border:1.5px solid var(--bg);background:none;border-radius:6px;padding:5px 10px;min-width:0;user-select:text}
+#olc input::placeholder,#bag input::placeholder{color:inherit;opacity:.55}
 #olc progress{width:100%;height:10px;margin-top:10px;accent-color:var(--bg)}
 #olcDurum:not(:empty){margin-top:12px;font-weight:600}
+#bag label{grid-template-columns:44px 1fr;margin:14px 0}
+#bagSoz{font-weight:600;overflow-wrap:anywhere}
+#bagSil{margin-right:auto}
+#sarkiListe{list-style:none;padding:0;margin:12px 0;max-height:44vh;overflow-y:auto}
+#sarkiListe li{display:grid;grid-template-columns:1fr auto auto;gap:4px 8px;align-items:center;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent);margin:0}
+#sarkiListe b,#sarkiListe span{display:block;overflow-wrap:anywhere}
+.tik{display:flex;gap:10px;align-items:center;margin:12px 0;cursor:pointer}
+.tik input{width:18px;height:18px;accent-color:var(--bg)}
+#sayacSil{margin-right:auto}
+#ozet{position:fixed;inset:0;z-index:5;background:#000;-webkit-app-region:no-drag}
+#ozet[hidden]{display:none}
+#ozet canvas{display:block;width:100%;height:100%;cursor:pointer}
+#ozet div{position:absolute;left:0;right:0;bottom:26px;display:flex;justify-content:center;gap:10px;pointer-events:none}
+#ozet button{pointer-events:auto;border:0;border-radius:6px;padding:9px 16px;background:rgba(0,0,0,.72);color:#fff;cursor:pointer}
+#ozet button:hover{background:#000}
+#ozet button:disabled{opacity:.4;cursor:default}

@@ -4,13 +4,13 @@
 <link rel="stylesheet" href="style.css"></head>
 <body>
 <div class="tutamac"></div>
-<div id="ust"><button id="surum" type="button" title="Güncellemeleri denetle"></button><button id="turAc" type="button">Gece turu</button><button id="uykuAc" type="button" title="Müzik yavaşça uzaklaşır, sonra durur">Uyku</button></div>
+<div id="ust"><button id="surum" type="button" title="Güncellemeleri denetle"></button><button id="turAc" type="button">Gece turu</button><button id="uykuAc" type="button" title="Müzik yavaşça uzaklaşır, sonra durur">Uyku</button><button id="sarkiAc" type="button">Şarkılar</button><button id="ozetAc" type="button">Özet</button></div>
 <nav><div id="grup" role="group" aria-label="Mekân türü"><button type="button" data-g="k">Kalabalık</button><button type="button" data-g="o">Overthink</button><button type="button" data-g="r">Ruh hâlim</button><button type="button" data-g="b">Kendi yerim</button></div><div id="liste" role="radiogroup" aria-label="Mekân"></div><div id="ruhlar" role="radiogroup" aria-label="Ruh hâlin" hidden></div><div id="yeni" hidden><p id="yeniSoz"></p><button id="yeniYer" type="button">Yeni yer kaydet</button></div></nav>
 <main>
   <canvas id="plan" tabindex="0" role="application" aria-label="Mekân planı. Ok tuşlarıyla yerini değiştir."></canvas>
-  <div id="alt"><p id="bilgi" aria-live="polite"></p><button id="baska" type="button" hidden>Başka bir yer</button><button id="cikar" type="button" hidden>Beni yavaşça çıkar</button><button id="sonraki" type="button" hidden>Sonraki durak</button><button id="turBitir" type="button" hidden>Turu bitir</button><button id="izleAc" type="button" hidden>İzle</button><button id="kapi" type="button" hidden></button><button id="silYer" type="button" hidden>Bu yeri sil</button><button id="takip" type="button" aria-pressed="false" hidden>AirPods takibi</button><button id="ortala" type="button" hidden>Sahneye bakıyorum</button></div>
+  <div id="alt"><p id="bilgi" aria-live="polite"></p><button id="baska" type="button" hidden>Başka bir yer</button><button id="cikar" type="button" hidden>Beni yavaşça çıkar</button><button id="sonraki" type="button" hidden>Sonraki durak</button><button id="turBitir" type="button" hidden>Turu bitir</button><button id="izleAc" type="button" hidden>İzle</button><button id="kapi" type="button" hidden></button><button id="bagla" type="button" aria-pressed="false" hidden>Buraya ait</button><button id="silYer" type="button" hidden>Bu yeri sil</button><button id="takip" type="button" aria-pressed="false" hidden>AirPods takibi</button><button id="ortala" type="button" hidden>Sahneye bakıyorum</button></div>
 </main>
-<div id="izle" hidden><canvas id="sahne" role="img"></canvas><div><p>Çıkmak için Esc. Sağ ve sol ok başka yere götürür.</p><button id="izleKapi" type="button" hidden></button><button id="izleOlay" type="button" hidden>Bir şey olsun</button></div></div>
+<div id="izle" hidden><canvas id="sahne" role="img"></canvas><div><p>Çıkmak için Esc. Sağ ve sol ok başka yere götürür.</p><button id="izleKapi" type="button" hidden></button><button id="izleBagla" type="button">Buraya ait</button><button id="izleOlay" type="button" hidden>Bir şey olsun</button></div></div>
 <aside id="uyari" hidden role="alert"><span></span><button type="button"></button></aside>
 <footer>
   <button id="ac" type="button" aria-pressed="false">Başlat</button>
@@ -32,6 +32,22 @@
   <p id="kabloDurum"></p>
   <div><button value="kapat">Kapat</button><button id="kabloAc" type="button">Tam moda geç</button></div>
 </form></dialog>
+<div id="ozet" hidden><canvas id="ozetCv" role="img"></canvas><div><button id="ozGeri" type="button">Geri</button><button id="ozIleri" type="button">İleri</button><button id="ozKaydet" type="button">Görseli kaydet</button><button id="ozAy" type="button" hidden></button><button id="ozKapat" type="button">Kapat</button></div></div>
+<dialog id="bag"><form method="dialog">
+  <h2>Bu şarkı buraya ait</h2>
+  <p id="bagSoz"></p>
+  <label>Not <input id="bagNot" maxlength="120" placeholder="İstersen kendine bir cümle bırak"></label>
+  <p>Şarkı yeniden çaldığında Mekân seni buraya getirir, cümlen sahnede belirir.</p>
+  <div><button id="bagSil" type="button" hidden>Bağı kaldır</button><button value="kapat">Vazgeç</button><button id="bagKaydet" type="button">Kaydet</button></div>
+</form></dialog>
+<dialog id="sarkilar"><form method="dialog">
+  <h2>Şarkılar hep bir yerlere aittir zaten</h2>
+  <p id="sarkiBos">Henüz bağladığın şarkı yok. Bir şarkı çalarken bulunduğun yerde "Buraya ait"e bas.</p>
+  <ul id="sarkiListe"></ul>
+  <label class="tik"><input type="checkbox" id="gotur"> Şarkı çalınca beni oraya götür</label>
+  <p>Şarkıların, notların ve dinleme sürelerin yalnızca bu bilgisayarda durur.</p>
+  <div><button id="sayacSil" type="button">Dinleme sürelerini sil</button><button value="kapat">Kapat</button></div>
+</form></dialog>
 <dialog id="olc"><form method="dialog">
   <h2>Bir yerin yankısını kaydet</h2>
   <div id="olcHazir"><p>Mekân 7 saniyelik bir ses çalar ve mikrofonla dinler. Sonra müziğin o odada çalıyormuş gibi gelir. Kayıt bilgisayarından çıkmaz.</p>
@@ -42,5 +58,5 @@
   <p id="olcDurum" role="status"></p><progress id="olcYol" max="1" value="0" hidden></progress>
   <div><button value="kapat" id="olcKapat">Vazgeç</button><button id="olcBasla" type="button">Kaydet</button></div>
 </form></dialog>
-<script src="venues.js"></script><script src="olay.js"></script><script src="olcum.js"></script><script src="ir.js"></script><script src="engine.js"></script><script src="tracker.js"></script><script src="ruh.js"></script><script src="plan.js"></script><script src="sahne.js"></script><script src="app.js"></script>
+<script src="venues.js"></script><script src="olay.js"></script><script src="olcum.js"></script><script src="hatira.js"></script><script src="ir.js"></script><script src="engine.js"></script><script src="tracker.js"></script><script src="ruh.js"></script><script src="plan.js"></script><script src="sahne.js"></script><script src="app.js"></script>
 </body></html>

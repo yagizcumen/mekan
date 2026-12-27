@@ -148,7 +148,7 @@ app.whenReady().then(() => {
   ipcMain.handle('durdur', durdur);
   ipcMain.handle('guncel', async () => ({ surum: app.getVersion(), ...guncelSonuc() })); ipcMain.handle('guncel-bak', () => guncelBak(true)); ipcMain.handle('guncel-kur', guncelKur);
   setTimeout(guncelBak, 6000); setInterval(guncelBak, 4 * 3600e3);
-  calan.kur(s => gonder('sarki', s), gunluk); ipcMain.handle('calan', (_, a) => calan.izle(!!a)); ipcMain.handle('duraklat', () => calan.duraklat());
+  calan.kur(s => gonder('sarki', s), gunluk); ipcMain.handle('calan', (_, a, sor) => calan.izle(!!a, !!sor)); ipcMain.handle('duraklat', () => calan.duraklat());
   let ekran = null; ipcMain.handle('ekran', (_, a) => { if (ekran !== null) { powerSaveBlocker.stop(ekran); ekran = null; } if (a) ekran = powerSaveBlocker.start('prevent-display-sleep'); }); // izlerken ekran kararmasın
   ipcMain.handle('mikrofon', () => MAC ? require('electron').systemPreferences.askForMediaAccess('microphone') : true);
   ipcMain.handle('takip', (_, a) => takip(a));

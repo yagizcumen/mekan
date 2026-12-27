@@ -25,7 +25,7 @@
   const saat = () => new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   // Şarkı adı: sığmıyorsa kayar. Ad bilinmiyorsa saati gösterir.
   function yazi(x, y, w, h, renk, boy = h * 0.6, font = '600') {
-    const s = S.sarki || saat(); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.font = `${font} ${boy}px Metin,sans-serif`; g.textBaseline = 'middle'; g.fillStyle = renk;
+    const s = S.goster || saat(); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.font = `${font} ${boy}px Metin,sans-serif`; g.textBaseline = 'middle'; g.fillStyle = renk;
     const m = g.measureText(s).width, orta = y + h / 2 + boy * 0.04;
     if (m <= w - 12) { g.textAlign = 'center'; g.fillText(s, x + w / 2, orta); }
     else { const tur = m + 90, k = Math.max(0, S.sarkiT - 2.5) * 46 % tur; g.textAlign = 'left'; g.fillText(s, x + 10 - k, orta); g.fillText(s, x + 10 - k + tur, orta); }
@@ -488,17 +488,18 @@
     olayBas(ad, sn) { this.olay = { ad, sn, t: 0 }; }
     ac(v) { const id = v.benim ? 'benim' : v.id; if (this.id === id && this.V === v) return; this.id = id; this.V = v; this.kat = this.kat2 = this.gok = null; S = this; R[id].kur?.(); if (!this.acik) { this.acik = true; this.#boy(); this.son = performance.now(); requestAnimationFrame(x => this.#kare(x)); } }
     kapat() { this.acik = false; this.id = this.V = this.kat = this.kat2 = null; }
-    ad(s) { if (s !== this.sarki) { this.sarki = s; this.sarkiT = 0; } }
+    ad(s, not = '') { if (s !== this.sarki || not !== this.notu) { this.sarki = s; this.notu = not; this.goster = s; this.sarkiT = 0; } }
     vurus(p) { this.enc = Math.max(p, this.enc * 0.999, 0.02); this.ham = p / this.enc; }
     #boy() { const r = this.cv.getBoundingClientRect(); if (!r.height) return; const h = Math.min(r.height * devicePixelRatio, this.tavan); this.cv.height = h; this.cv.width = h * r.width / r.height; this.olcek = this.cv.height / H; W = this.cv.width / this.olcek; this.kat = this.kat2 = null; }
     #kare(x) {
       if (!this.acik) return; requestAnimationFrame(y => this.#kare(y)); const f = x - this.son, ara = this.sakin ? 500 : this.ara; if (f < ara - 4 || document.hidden || !this.olcek) return; this.son = x; const dt = Math.min(0.1, f / 1000);
-      if (!this.sakin) t += dt; this.sarkiT += this.sakin ? 0 : dt; const h = this.sakin ? 0.4 : sinir((this.ham - 0.25) / 0.7); e += (h - e) * (h > e ? 0.45 : 0.12); this.ham *= 0.9;
+      if (!this.sakin) t += dt; this.sarkiT += this.sakin ? 0 : dt; if (this.sarki && this.notu && this.sarkiT > 9 + this.goster.length * 0.35) { this.goster = this.goster === this.sarki ? this.notu : this.sarki; this.sarkiT = 0; } /* şarkı ve notu sırayla */ const h = this.sakin ? 0.4 : sinir((this.ham - 0.25) / 0.7); e += (h - e) * (h > e ? 0.45 : 0.12); this.ham *= 0.9;
       // vuruş: ses ortalamanın üstüne sıçrayınca, en sık saniyede 2,8 kez (hızlı yanıp sönme olmasın diye)
       this.oh = (this.oh ?? h) + (h - (this.oh ?? h)) * 0.08; if (!this.sakin && h > this.oh + 0.16 && t - this.son_v > 0.36) { this.son_v = t; b = 1; bn++; } else b *= Math.exp(-dt * 5.5);
       if (this.olay && (this.olay.t += this.sakin ? f / 1000 : dt) > this.olay.sn) this.olay = null; sira = 0;
-      S = this; g = this.c; g.setTransform(this.olcek, 0, 0, this.olcek, 0, 0); g.globalAlpha = 1; g.lineJoin = 'round'; R[this.id].ciz(this.sakin ? 0.001 : dt);
+      S = this; g = this.c; W = this.cv.width / this.olcek; g.setTransform(this.olcek, 0, 0, this.olcek, 0, 0); g.globalAlpha = 1; g.lineJoin = 'round'; R[this.id].ciz(this.sakin ? 0.001 : dt);
       if (this.uyku > 0) { g.globalAlpha = 1; kutu(0, 0, W, H, `rgba(2,4,8,${Math.min(0.97, this.uyku ** 1.6)})`); }
+      if (this.ust) { g.globalAlpha = 1; this.ust(g, W, H, this.sakin ? 9 : this.ustT = (this.ustT || 0) + dt); }
     }
   }
   root.Sahne = Sahne; root.SAHNELER = Object.keys(R).filter(k => k !== 'benim');

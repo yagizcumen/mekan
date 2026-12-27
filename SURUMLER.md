@@ -1,5 +1,12 @@
 # Sürümler
 
+## 1.8.0
+
+- Şarkılar hep bir yerlere aittir zaten: bir şarkıyı bir yere bağla, yeniden çalınca Mekân seni oraya götürsün
+- Kendine not düş: o şarkı çaldığında cümlen teypte, panoda, tabelada belirsin
+- Özet: ay boyunca nerede kaldın, neyi dinledin, en geç kaçta ayaktaydın. Kartları görsel olarak kaydedebilirsin
+- Hepsi yalnızca senin bilgisayarında durur
+
 ## 1.7.0
 
 - Kendi mekânını kaydet: odanın yankısını ölç, müziğini orada dinle

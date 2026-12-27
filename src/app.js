@@ -18,6 +18,7 @@ function bilgi() {
   $('#bilgi').textContent = V.kapali ? `${V.hedef} ${tr(d, 1)} metre. ${bogar || V.soz}` : V.benim ? `${V.ad}. Ölçülen yankı ${tr((V.rt[1] + V.rt[2]) / 2, 1)} saniyede sönüyor.` : dis ? `Kapıya ${tr(Math.hypot(V.kapi - li.x, V.duvar - li.y), 1)} metre. ${bogar || 'Yaklaştıkça ses açılır.'}`
     : `${V.hedef || (V.grup ? 'Hoparlöre' : 'Sahneye')} ${tr(d, d < 10 ? 1 : 0)} metre. Yankı ${tr((V.rt[1] + V.rt[2]) / 2, 1)} saniyede sönüyor.`;
   if (tur) $('#bilgi').textContent = `${tur.t.ad}, durak ${tur.i + 1}/${tur.t.durak.length}: ${V.ad}. ${tur.t.durak[tur.i].soz}`; else if (ruh) $('#bilgi').textContent = `${V.ad}. ${$('#bilgi').textContent}`;
+  { const b = bagi(); if (!tur && b && b.m === V.id) $('#bilgi').textContent = b.not ? `“${b.not}”` : `${b.s} buraya ait.`; }
   $('#baska').hidden = !ruh || !!tur; $('#cikar').hidden = !ruh?.agir || !!tur; $('#sonraki').hidden = $('#turBitir').hidden = !tur; $('#turAc').hidden = !!tur;
   $('#izleAc').hidden = !Sahne.var(V); $('#silYer').hidden = !V.benim || !!tur; $('#izleOlay').hidden = !OLAY[V.id]; sahneYer(li);
   for (const k of [$('#kapi'), $('#izleKapi')]) { k.hidden = !(V.duvar || V.es) || !!tur; k.textContent = V.gec || (dis ? 'Kapıdan gir' : 'Dışarı çık'); }
@@ -27,11 +28,67 @@ const sahne = new Sahne($('#sahne'), WIN); let izliyor = false, izT;
 function sahneYer(li) { if (V.duvar) sahne.yakin = li.y < V.duvar ? 1 : Math.max(0.12, 0.8 - Math.hypot(V.kapi - li.x, V.duvar - li.y) / 9); }
 function sahneGoster() { const v = izliyor && Sahne.var(V); $('#izle').hidden = !v; if (v) { $('#sahne').setAttribute('aria-label', V.ad); sahne.ac(V); } else sahne.kapat(); }
 const izUyar = () => { $('#izle').classList.remove('sakin'); clearTimeout(izT); izT = setTimeout(() => $('#izle').classList.add('sakin'), 3000); };
-function izle(a) { if (a === izliyor) return; izliyor = a; sahneGoster(); kopru.calan(a); kopru.ekran(a && !uyku); if (!a && uyku?.bitti) uykuBirak(); if (a) { izUyar(); document.activeElement?.blur(); document.documentElement.requestFullscreen().catch(() => {}); } else { if (document.fullscreenElement) document.exitFullscreen(); $('#izleAc').focus(); } }
+function izle(a) { if (a === izliyor) return; izliyor = a; sahneGoster(); calanAyar(a); kopru.ekran(a && !uyku); if (!a && uyku?.bitti) uykuBirak(); if (a) { izUyar(); document.activeElement?.blur(); document.documentElement.requestFullscreen().catch(() => {}); } else { if (document.fullscreenElement) document.exitFullscreen(); $('#izleAc').focus(); } }
 $('#izleAc').onclick = () => izle(true); $('#izle').onclick = () => izle(false); $('#izle').onmousemove = izUyar; $('#izleOlay').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); olayTetik(); }; $('#izleKapi').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); $('#kapi').click(); };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) izle(false); });
-document.addEventListener('keydown', e => { if (!izliyor || $('#izle').hidden) return; const y = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (e.key === 'Escape') izle(false); else if (e.key === ' ') { e.preventDefault(); if (!$('#kapi').hidden) $('#kapi').click(); } else if (y) { e.preventDefault(); const l = VENUES.filter(v => Sahne.var(v) && !v.gizli), n = l.length; turDur(); ruh = null; sec(l[(l.indexOf(ana(V)) + y + n) % n].id); } });
-kopru.sarki(s => sahne.ad(s));
+document.addEventListener('keydown', e => { if (!izliyor || $('#izle').hidden || document.querySelector('dialog[open]')) return; const y = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (e.key === 'Escape') izle(false); else if (e.key === ' ') { e.preventDefault(); if (!$('#kapi').hidden) $('#kapi').click(); } else if (y) { e.preventDefault(); const l = VENUES.filter(v => Sahne.var(v) && !v.gizli), n = l.length; turDur(); ruh = null; sec(l[(l.indexOf(ana(V)) + y + n) % n].id); } });
+// Şarkılar hep bir yerlere aittir zaten: şarkı bir yere bağlanır, yeniden çalınca Mekân oraya döner, bitince eski yere
+let calan = '', sonSarki = '', donus = null, B = {}; try { B = JSON.parse(localStorage.mekanBag || '{}'); } catch {}
+const bagSakla = () => { try { localStorage.mekanBag = JSON.stringify(B); } catch {} }, bagi = () => calan ? B[Hatira.anahtar(calan)] : null;
+const calanAyar = sor => { kopru.calan(acik || izliyor, !!sor); bagGoster(); };
+function bagGoster() { const b = bagi(), burada = b && b.m === V?.id; sahne.ad(calan, burada ? b.not : ''); for (const k of [$('#bagla'), $('#izleBagla')]) { k.setAttribute('aria-pressed', !!burada); k.textContent = burada ? 'Buraya ait, düzenle' : 'Buraya ait'; } $('#bagla').hidden = !(acik || izliyor) || !!tur; }
+kopru.sarki(s => {
+  if (s === calan) return; calan = s; const yeni = s && s !== sonSarki; if (s) sonSarki = s; const b = bagi();
+  if (yeni && (acik || izliyor) && !tur && D.gotur !== false && !(uyku && sahne.uyku > 0)) {
+    if (b && b.m !== V.id && VENUES.some(v => v.id === b.m)) { const nerede = donus && V.id === donus.m ? donus.once : V.id; ruh = null; gorunum = null; motor.yavas = true; sec(b.m); donus = { m: b.m, once: nerede }; }
+    else if (!b && donus) { const d = donus; donus = null; if (V.id === d.m && VENUES.some(v => v.id === d.once)) { gorunum = null; motor.yavas = true; sec(d.once); } }
+  }
+  bagGoster(); bilgi();
+});
+function bagAc() {
+  if (!calan) { calanAyar(true); return uyar(MAC ? 'Şarkının adı henüz okunamadı. Spotify ya da Müzik çalarken, bir sonraki şarkıda yeniden dene.' : 'Şarkının adı henüz okunamadı. Birkaç saniye sonra yeniden dene.'); }
+  const b = bagi(), burada = b?.m === V.id; $('#bagSoz').textContent = `${calan}, ${V.ad}`; $('#bagNot').value = b?.not || ''; $('#bagSil').hidden = !burada; $('#bag').dataset.s = calan; $('#bag').dataset.m = V.id; $('#bag').showModal(); $('#bagNot').focus(); }
+$('#bagla').onclick = bagAc; $('#izleBagla').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); bagAc(); };
+$('#bagKaydet').onclick = () => { const { s, m } = $('#bag').dataset, v = VENUES.find(x => x.id === m); B[Hatira.anahtar(s)] = { s, m, ad: v.ad, not: $('#bagNot').value.trim(), t: Date.now() }; bagSakla(); $('#bag').close(); bagGoster(); bilgi(); };
+$('#bagNot').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#bagKaydet').click(); } };
+$('#bagSil').onclick = () => { delete B[Hatira.anahtar($('#bag').dataset.s)]; bagSakla(); $('#bag').close(); bagGoster(); bilgi(); };
+const baglar = () => Object.values(B).sort((a, b) => b.t - a.t);
+function sarkiListe() {
+  const l = baglar(), u = $('#sarkiListe'); $('#sarkiBos').hidden = !!l.length; u.replaceChildren(...l.map(b => { const li = document.createElement('li'), y = document.createElement('div'), a = document.createElement('b'), n = document.createElement('span'), g = document.createElement('button'), k = document.createElement('button'), v = VENUES.find(x => x.id === b.m);
+    a.textContent = b.s; n.textContent = (v ? v.ad : b.ad) + (b.not ? `. “${b.not}”` : ''); y.append(a, n); g.type = k.type = 'button'; g.textContent = 'Git'; g.disabled = !v; g.onclick = () => { $('#sarkilar').close(); turDur(); ruh = null; gorunum = null; sec(b.m); }; k.textContent = 'Kaldır'; k.onclick = () => { delete B[Hatira.anahtar(b.s)]; bagSakla(); sarkiListe(); bagGoster(); bilgi(); }; li.append(y, g, k); return li; })); }
+$('#sarkiAc').onclick = () => { sarkiListe(); $('#gotur').checked = D.gotur !== false; $('#sarkilar').showModal(); }; $('#gotur').onchange = e => { D.gotur = e.target.checked; sakla(); };
+
+// Sayaç: yalnızca ses gerçekten gelirken işler, beş saniyede bir
+let sonSes = 0, sayT = Date.now(), sayKirli = 0; const ayOku = a => { try { return JSON.parse(localStorage['mekanAy.' + a] || 'null'); } catch { return null; } }, sayac = { ay: '', v: null };
+const ayYaz = () => { if (sayac.v && sayKirli) try { localStorage['mekanAy.' + sayac.ay] = JSON.stringify(sayac.v); sayKirli = 0; } catch {} };
+const aylar = () => Object.keys(localStorage).filter(k => k.startsWith('mekanAy.')).map(k => k.slice(8)).sort();
+setInterval(() => { const n = Date.now(), g = Math.min(10, (n - sayT) / 1000); sayT = n; if (!acik || !V || n - sonSes > 6000) return ayYaz(); const d = new Date(), ay = Hatira.ayi(d);
+  if (ay !== sayac.ay) { ayYaz(); sayac.ay = ay; sayac.v = ayOku(ay) || Hatira.bosAy(); for (const e of aylar().slice(0, -14)) localStorage.removeItem('mekanAy.' + e); }
+  const y = ana(V); Hatira.ekle(sayac.v, g, d, y.id, y.ad, calan); if ((sayKirli += g) >= 30) ayYaz(); }, 5000);
+addEventListener('pagehide', ayYaz); let silEmin = 0;
+$('#sayacSil').onclick = () => { const b = $('#sayacSil'); if (Date.now() - silEmin > 4000) { silEmin = Date.now(); b.textContent = 'Silinsin mi? Geri gelmez'; setTimeout(() => { b.textContent = 'Dinleme sürelerini sil'; }, 4000); return; } for (const a of aylar()) localStorage.removeItem('mekanAy.' + a); sayac.ay = ''; sayac.v = null; sayKirli = 0; silEmin = 0; b.textContent = 'Silindi'; };
+
+// Özet: kartların arkasında o yerin sahnesi yaşar
+const ozSahne = new Sahne($('#ozetCv'), WIN); let oz = null;
+function satirla(g, s, w) { const o = []; let r = ''; for (const k of s.split(' ')) { const d = r ? r + ' ' + k : k; if (g.measureText(d).width > w && r) { o.push(r); r = k; } else r = d; } o.push(r); return o; }
+const kisalt = (g, s, w) => { if (g.measureText(s).width <= w) return s; while (s.length > 1 && g.measureText(s + '…').width > w) s = s.slice(0, -1); return s.trimEnd() + '…'; };
+ozSahne.ust = (g, W, H, t) => {
+  const k = oz?.kart[oz.i]; if (!k) return; const x = W * 0.08, w = W * 0.84, v = VENUES.find(q => q.id === k.sahne), f = (a, s) => { const u = Math.min(1, Math.max(0, (t - a) / (s || 0.6))); return u * u * (3 - 2 * u); };
+  const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, 'rgba(4,6,14,.62)'); q.addColorStop(0.5, 'rgba(4,6,14,.72)'); q.addColorStop(1, 'rgba(4,6,14,.9)'); g.fillStyle = q; g.fillRect(0, 0, W, H); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.font = '700 34px Metin,sans-serif'; g.fillStyle = '#fff'; g.globalAlpha = 0.9; g.fillText('Mekân', x, 92); g.textAlign = 'right'; g.font = '500 28px Metin,sans-serif'; g.fillText(`${oz.i + 1}/${oz.kart.length}`, x + w, 92); g.textAlign = 'left'; g.globalAlpha = 1;
+  g.fillStyle = '#ffd9a0'; g.globalAlpha = f(0.1);
+  if (k.liste) { g.font = '800 62px Afis,sans-serif'; const u = satirla(g, k.ust, w); u.forEach((s, i) => g.fillText(s, x, 218 + i * 64)); let y = 218 + u.length * 64 + 26; k.liste.forEach(([a, b], i) => { g.globalAlpha = f(0.4 + i * 0.25); g.fillStyle = '#fff'; g.font = '700 36px Metin,sans-serif'; g.fillText(kisalt(g, a, w), x, y); g.globalAlpha *= 0.82; g.font = '400 27px Metin,sans-serif'; g.fillText(kisalt(g, b, w), x, y + 38); y += 100; }); }
+  else { g.font = '600 38px Metin,sans-serif'; g.fillText(kisalt(g, k.ust, w), x, 300); let b = 168, u; do { g.font = `900 ${b}px Afis,sans-serif`; u = satirla(g, k.buyuk, w); b -= 10; } while (b > 56 && (u.length > 2 || u.some(s => g.measureText(s).width > w))); b += 10; g.fillStyle = '#fff'; g.globalAlpha = f(0.35, 0.8); u.slice(0, 4).forEach((s, i) => g.fillText(kisalt(g, s, w), x, 330 + b * 0.88 + i * b * 0.98)); const y = 330 + b * 0.88 + (Math.min(4, u.length) - 1) * b * 0.98 + 74; g.globalAlpha = f(0.9); g.font = '500 36px Metin,sans-serif'; satirla(g, k.alt, w).forEach((s, i) => g.fillText(s, x, y + i * 46)); }
+  g.globalAlpha = 1; };
+function ozetAc(ay) {
+  ayYaz(); const l = aylar(), bu = Hatira.ayi(new Date()), dolu = l.filter(a => (ayOku(a)?.sn || 0) >= Hatira.EN_AZ); ay ||= dolu.includes(bu) && new Date().getDate() > 7 ? bu : dolu.at(-1);
+  const kart = ay ? Hatira.ozetle(ay, ayOku(ay), baglar()) : []; if (!kart.length) return uyar('Özet için henüz yeterince dinlemedin. En az 10 dakika birikince burada olacak.');
+  const s = dolu.indexOf(ay); oz = { kart, i: 0, ay, once: dolu[s - 1] || (dolu.length > 1 ? dolu.at(-1) : null) }; $('#ozAy').hidden = !oz.once || oz.once === ay; if (oz.once) $('#ozAy').textContent = Hatira.ayAdi(oz.once); $('#ozet').hidden = false; ozGoster(); $('#ozIleri').focus(); }
+function ozGoster() { const k = oz.kart[oz.i], v = VENUES.find(x => x.id === k.sahne && Sahne.var(x)) || VENUES.find(x => x.id === 'vapur'); ozSahne.yakin = 0.5; ozSahne.ad(' '); /* tabelalar boş kalsın, yazının arkasında saat görünmesin */ ozSahne.ac(v); ozSahne.ustT = 0; $('#ozGeri').disabled = !oz.i; $('#ozIleri').textContent = oz.i === oz.kart.length - 1 ? 'Baştan' : 'İleri'; $('#ozetCv').setAttribute('aria-label', [k.ust, k.buyuk, k.alt, ...(k.liste || []).map(q => q.join(', '))].filter(Boolean).join('. ')); }
+const ozGit = n => { if (!oz) return; oz.i = (oz.i + n + oz.kart.length) % oz.kart.length; ozGoster(); }, ozKapat = () => { oz = null; $('#ozet').hidden = true; ozSahne.kapat(); $('#ozetAc').focus(); };
+$('#ozetAc').onclick = () => ozetAc(); $('#ozIleri').onclick = $('#ozetCv').onclick = () => ozGit(1); $('#ozGeri').onclick = () => ozGit(-1); $('#ozKapat').onclick = ozKapat; $('#ozAy').onclick = () => ozetAc(oz.once);
+$('#ozKaydet').onclick = () => { ozSahne.ustT = 9; setTimeout(() => $('#ozetCv').toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `mekan-${oz?.ay || 'ozet'}-${(oz?.i || 0) + 1}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }), 150); };
+document.addEventListener('keydown', e => { if (!oz) return; if (e.key === 'Escape') ozKapat(); else if (e.key === 'ArrowRight') ozGit(1); else if (e.key === 'ArrowLeft') ozGit(-1); });
 // Beklenmedik anlar: ilki 1-2,5 dakikada, sonra 3-7 dakikada bir. Ortam sıfırsa ve uyku kuruluyken olmaz.
 let olayZ, olayS, olayda = false;
 function olayKur(ilk) { clearTimeout(olayZ); if (OLAY[V.id]) olayZ = setTimeout(() => { if ((acik || izliyor) && D.ortam > 0 && !uyku) olayTetik(); olayKur(); }, (ilk ? 60 + 90 * Math.random() : 180 + 240 * Math.random()) * 1000); }
@@ -61,7 +118,7 @@ function sec(id) {
   $('#yeni').hidden = gor !== 'b'; $('#liste').classList.toggle('kisa', gor === 'b'); $('#ortamK').hidden = !V.ortam && !OLAY[V.id];
   for (const b of $('#liste').children) { b.hidden = b.dataset.g !== lg; const s = b.dataset.id === ana(V).id; b.setAttribute('aria-checked', s); b.tabIndex = s ? 0 : -1; }
   const k = document.documentElement.style; k.setProperty('--bg', V.renk.bg); k.setProperty('--ink', V.renk.ink); k.setProperty('--isik', V.renk.isik); kopru.renk(V.renk);
-  const p = D.yer[V.id] || V.pos; plan.ayar(V, p); motor.mekan(V, p); bilgi(); sahneGoster(); olayKur(true);
+  const p = D.yer[V.id] || V.pos; plan.ayar(V, p); motor.mekan(V, p); bilgi(); bagGoster(); sahneGoster(); olayKur(true);
 }
 function yerDugmesi(v) { const b = document.createElement('button'); b.textContent = v.ad; b.dataset.id = v.id; b.dataset.g = v.grup || 'k'; b.type = 'button'; b.setAttribute('role', 'radio'); b.onclick = () => { turDur(); ruh = null; sec(v.id); }; $('#liste').append(b); }
 for (const v of VENUES) if (!v.gizli) yerDugmesi(v);
@@ -119,7 +176,7 @@ $('#alkis').onclick = async () => { await motor.kur(); try { await uyandir(); } 
 
 const cihazlar = async () => (await navigator.mediaDevices.enumerateDevices()).filter(d => d.deviceId !== 'communications');
 const kabloGirisi = l => l.find(d => d.kind === 'audioinput' && /cable output/i.test(d.label) && d.deviceId !== 'default');
-const dugme = () => { motor.calisiyor = acik; motor.uygula(); $('#ac').textContent = acik ? 'Durdur' : 'Başlat'; $('#ac').setAttribute('aria-pressed', acik); $('#ac').disabled = false; };
+const dugme = () => { motor.calisiyor = acik; motor.uygula(); calanAyar(); $('#ac').textContent = acik ? 'Durdur' : 'Başlat'; $('#ac').setAttribute('aria-pressed', acik); $('#ac').disabled = false; };
 
 const uyandir = () => Promise.race([motor.ctx.resume(), new Promise((_, r) => setTimeout(() => r(new Error('ses çıkışı yanıt vermiyor. Kulaklığın bağlı mı?')), 4000))]);
 async function baslat() {
@@ -160,7 +217,7 @@ function yetisiyorMu(b) { const n = Date.now(); if (yetisiyorMu.b !== undefined 
 kopru.koru(m => { durdur().then(() => uyar(m)); });
 kopru.yeniden(yenile); navigator.mediaDevices.addEventListener('devicechange', async () => { if (acik && await imza() !== cikisImza) yenile(); });
 motor.olcum = m => {
-  if (!acik) return; yetisiyorMu(m.bosalma); uykuDinle(m.tepe);
+  if (!acik) return; yetisiyorMu(m.bosalma); uykuDinle(m.tepe); if (m.tepe > 1e-4) sonSes = Date.now(); ozSahne.vurus(m.tepe);
   if (motor.an) { const x = new Float32Array(1024); motor.an.getFloatTimeDomainData(x); m.tepe = Math.max(...x.map(Math.abs)); }
   plan.vurus(m.tepe); sahne.vurus(m.tepe);
   if (m.tepe > 1e-5) { if (sessizlik > 1) uyar(null); sessizlik = -1e9; } else sessizlik += 12 * 128 / motor.ctx.sampleRate;
@@ -212,7 +269,7 @@ const yerSoz = () => { const n = VENUES.filter(v => v.benim).length; $('#yeniSoz
 const ilkMekan = D.mekan; sec(D.mekan); yerSoz();
 depoIs('readonly', s => s.getAll()).then(l => { for (const k of l) { const v = Olcum.yer(k.ad, k, k.id); VENUES.push(v); yerDugmesi(v); } yerSoz(); sec(V.id === VENUES[0].id && VENUES.some(v => v.id === ilkMekan) ? ilkMekan : V.id); }).catch(e => kopru.gunluk('yerler okunamadi: ' + e?.message));
 $('#silYer').onclick = async () => { const v = V, b = $('#silYer'); if (b.dataset.id !== v.id) { b.dataset.id = v.id; b.textContent = 'Silinsin mi? Geri gelmez'; setTimeout(() => { b.dataset.id = ''; b.textContent = 'Bu yeri sil'; }, 4000); return; }
-  await depoIs('readwrite', s => s.delete(v.id)); VENUES.splice(VENUES.indexOf(v), 1); $(`#liste [data-id="${v.id}"]`).remove(); delete D.yer[v.id]; b.dataset.id = ''; b.textContent = 'Bu yeri sil'; yerSoz(); const n = VENUES.find(x => x.benim); if (!n) gorunum = 'b'; sec((n || VENUES[0]).id); };
+  await depoIs('readwrite', s => s.delete(v.id)); VENUES.splice(VENUES.indexOf(v), 1); $(`#liste [data-id="${v.id}"]`).remove(); delete D.yer[v.id]; for (const k in B) if (B[k].m === v.id) delete B[k]; bagSakla(); b.dataset.id = ''; b.textContent = 'Bu yeri sil'; yerSoz(); const n = VENUES.find(x => x.benim); if (!n) gorunum = 'b'; sec((n || VENUES[0]).id); };
 let olcuyor = false; const olcSoz = (m, y) => { $('#olcDurum').textContent = m; $('#olcYol').hidden = y === undefined; if (y !== undefined) $('#olcYol').value = y; };
 const KULAK = /airpods|buds|headphone|headset|hands-free|kulakl|bluetooth/i, DAHILI = /built-in|macbook|dahili|internal|realtek|array|dizi/i, TUM = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
 $('#yeniYer').onclick = async () => {
@@ -237,3 +294,5 @@ $('#olcBasla').onclick = async () => {
   } catch (e) { olcSoz(e.message || 'Kayıt olmadı, tekrar dene.'); $('#olcHazir').hidden = false; }
   finally { akis?.getTracks().forEach(t => t.stop()); try { await motor.ctx?.setSinkId(''); } catch {} olcuyor = false; $('#olcBasla').disabled = $('#olcKapat').disabled = false; }
 };
+// Ay bitince özet hazır der, bir kez
+{ const bu = Hatira.ayi(new Date()), g = aylar().filter(a => a < bu).at(-1); if (g && D.ozetDendi !== g && (ayOku(g)?.sn || 0) >= 3600) { D.ozetDendi = g; sakla(); setTimeout(() => uyar(`${Hatira.ayAdi(g)} özetin hazır.`, 'Aç', () => ozetAc(g)), 1500); } }

@@ -506,7 +506,7 @@
       S = this; g = this.c; W = this.cv.width / this.olcek; g.setTransform(this.olcek, 0, 0, this.olcek, 0, 0); g.globalAlpha = 1; g.lineJoin = 'round'; R[this.id].ciz(this.sakin ? 0.001 : dt);
       if (this.uyku > 0) { g.globalAlpha = 1; kutu(0, 0, W, H, `rgba(2,4,8,${Math.min(0.97, this.uyku ** 1.6)})`); }
       g.globalAlpha = 1; ervaYildizi(this.id);
-      if (this.ust) { g.globalAlpha = 1; this.ust(g, W, H, this.sakin ? 9 : this.ustT = (this.ustT || 0) + dt); }
+      if (this.ust) { g.globalAlpha = 1; this.ust(g, W, H, this.sakin ? 30 : this.ustT = (this.ustT || 0) + dt); }
     }
   }
   root.Sahne = Sahne; root.SAHNELER = Object.keys(R).filter(k => k !== 'benim');

@@ -1,5 +1,10 @@
 # Sürümler
 
+## 1.9.1
+
+- Sözler yeniden yazıldı, bazıları artık satır satır açılıyor
+- Özet kapanmadan önce sana dört satır bırakıyor
+
 ## 1.9.0
 
 - Overthink yerlerinde sözler beliriyor, sen durdukça değişiyor

@@ -22,7 +22,7 @@
   // Uzun sözler: izlerken satır satır açılır.
   const UZUN = {
     araba: [['Bu hayattan alacağım var.', 'Bir hırs değil sadece. Bir hesap da değil tam olarak.', 'Daha çok, içimde yarım kalmış şeylerin sessizliği.', 'Ve almadan da bir yere gitmeye niyetim yok.'], ['O kullanıyordu, sen uyuyor numarası yaptın.', 'Radyoyu kıstı.', 'Camını kapattı, üşümeyesin diye.', 'Uyumadığını biliyordu.']],
-    bosev: [['Çocukluğuma mesela.', 'Bir öğleden sonrasına, tanıdık seslere, akşamın telaşsızlığına dönmek istiyorum.', 'İnsan büyümeyi bu kadar isterken bir gün büyüdüğü için özlem duyuyor galiba.'], ['Anneannen o oyunu bilmiyordu.', 'Sen seviyorsun diye öğrendi.', 'Hep yanlış oynadı.', 'Seni sevmek için sebep aramayan ilk insandı.']],
+    bosev: [['Çocukluğuma mesela.', 'Bir öğleden sonrasına, tanıdık seslere, akşamın telaşsızlığına dönmek istiyorum.', 'İnsan büyümeyi bu kadar isterken bir gün büyüdüğü için özlem duyuyor galiba.'], ['Anneannen pizza yapmayı bilmiyordu.', 'Sen seviyorsun diye öğrendi.', 'Sonra pizzayı değil, o mutfağı özledin.', 'Seni sebepsiz seven ilk insan.']],
     metro: [['Bir zamanlar bütün geleceğin bir insanın adıydı.', 'Şimdi o ad, rehberde kaydırıp geçtiğin bir satır.', 'Silmedin.', 'Aramadın da.'], ['He travelled north, met strangers, built things, lost people,', 'and learned that some roads don’t lead anywhere in particular.']],
     merdiven: [['Bazıları hayata denk başlar.', 'Bazılarıysa her şeyi sonradan inşa etmek zorunda kalır.', 'Ben ikinci taraftaydım.', 'O yüzden acelem yok.'], ['Anahtarı çevirdin.', '“Ben geldim” diye seslendin.', 'Evde kimse yoktu.', 'Biliyordun.']],
     havuz: [['“Bırakmayacağım” diye söz vermişti.', 'Bıraktı.', 'Yüzüyordun.', 'Kıyıda durmuş, ağlıyordu.']],

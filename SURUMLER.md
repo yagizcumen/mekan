@@ -1,5 +1,10 @@
 # Sürümler
 
+## 1.9.2
+
+- Yeni yazılar
+- Özet artık hüzünlü bir şarkıya neşeli demiyor
+
 ## 1.9.1
 
 - Sözler yeniden yazıldı, bazıları artık satır satır açılıyor

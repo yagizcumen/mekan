@@ -28,7 +28,7 @@ const sahne = new Sahne($('#sahne'), WIN); let izliyor = false, izT;
 function sahneYer(li) { if (V.duvar) sahne.yakin = li.y < V.duvar ? 1 : Math.max(0.12, 0.8 - Math.hypot(V.kapi - li.x, V.duvar - li.y) / 9); }
 function sahneGoster() { const v = izliyor && Sahne.var(V); $('#izle').hidden = !v; if (v) { $('#sahne').setAttribute('aria-label', V.ad); sahne.ac(V); } else sahne.kapat(); }
 const izUyar = () => { $('#izle').classList.remove('sakin'); clearTimeout(izT); izT = setTimeout(() => $('#izle').classList.add('sakin'), 3000); };
-function izle(a) { if (a === izliyor) return; izliyor = a; sahneGoster(); sozKur(true); ervaKur(a); calanAyar(a); kopru.ekran(a && !uyku); if (!a && uyku?.bitti) uykuBirak(); if (a) { izUyar(); document.activeElement?.blur(); document.documentElement.requestFullscreen().catch(() => {}); } else { if (document.fullscreenElement) document.exitFullscreen(); $('#izleAc').focus(); } }
+function izle(a) { if (a === izliyor) return; izliyor = a; sahneGoster(); sozKur(); ervaKur(a); calanAyar(a); kopru.ekran(a && !uyku); if (!a && uyku?.bitti) uykuBirak(); if (a) { izUyar(); document.activeElement?.blur(); document.documentElement.requestFullscreen().catch(() => {}); } else { if (document.fullscreenElement) document.exitFullscreen(); $('#izleAc').focus(); } }
 $('#izleAc').onclick = () => izle(true); $('#izle').onclick = e => { const y = sahne.yildiz(); if (y && Math.hypot(y[0] - e.clientX, y[1] - e.clientY) < 34) return ervaSoyle(); izle(false); }; $('#izle').onmousemove = izUyar; $('#izleOlay').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); olayTetik(); }; $('#izleKapi').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); $('#kapi').click(); };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) izle(false); });
 document.addEventListener('keydown', e => { if (!izliyor || $('#izle').hidden || document.querySelector('dialog[open]')) return; const y = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (e.key === 'Escape') izle(false); else if (e.key === ' ') { e.preventDefault(); if (!$('#kapi').hidden) $('#kapi').click(); } else if (y) { e.preventDefault(); const l = VENUES.filter(v => Sahne.var(v) && !v.gizli), n = l.length; turDur(); ruh = null; sec(l[(l.indexOf(ana(V)) + y + n) % n].id); } });
@@ -56,7 +56,9 @@ const baglar = () => Object.values(B).sort((a, b) => b.t - a.t);
 function sarkiListe() {
   const l = baglar(), u = $('#sarkiListe'); $('#sarkiBos').hidden = !!l.length; u.replaceChildren(...l.map(b => { const li = document.createElement('li'), y = document.createElement('div'), a = document.createElement('b'), n = document.createElement('span'), g = document.createElement('button'), k = document.createElement('button'), v = VENUES.find(x => x.id === b.m);
     a.textContent = b.s; n.textContent = (v ? v.ad : b.ad) + (b.not ? `. “${b.not}”` : ''); y.append(a, n); g.type = k.type = 'button'; g.textContent = 'Git'; g.disabled = !v; g.onclick = () => { $('#sarkilar').close(); turDur(); ruh = null; gorunum = null; sec(b.m); }; k.textContent = 'Kaldır'; k.onclick = () => { delete B[Hatira.anahtar(b.s)]; bagSakla(); sarkiListe(); bagGoster(); bilgi(); }; li.append(y, g, k); return li; })); }
-$('#sarkiAc').onclick = () => { sarkiListe(); $('#gotur').checked = D.gotur !== false; $('#kapanis').checked = D.kapanis !== false; $('#sozler').checked = D.sozler !== false; $('#sarkilar').showModal(); }; $('#gotur').onchange = e => { D.gotur = e.target.checked; sakla(); }; $('#kapanis').onchange = e => { D.kapanis = e.target.checked; sakla(); ozetliAyar(); }; $('#sozler').onchange = e => { D.sozler = e.target.checked; sakla(); sozPlan(); sozKur(true); };
+$('#sarkiAc').onclick = () => { sarkiListe(); $('#gotur').checked = D.gotur !== false; $('#kapanis').checked = D.kapanis !== false; $('#sozler').checked = D.sozler !== false; sozAyarYaz(); $('#sarkilar').showModal(); }; $('#gotur').onchange = e => { D.gotur = e.target.checked; sakla(); }; $('#kapanis').onchange = e => { D.kapanis = e.target.checked; sakla(); ozetliAyar(); }; const sozAyarYaz = () => { $('#sozAra').value = D.sozAra ?? 10; $('#sozSure').value = D.sozSure ?? 100; for (const i of [$('#sozAra'), $('#sozSure')]) i.style.setProperty('--d', (i.value - i.min) / (i.max - i.min) * 100 + '%'); $('#sozAraO').textContent = `${$('#sozAra').value} saniye`; $('#sozSureO').textContent = `${tr(8 * $('#sozSure').value / 100, 0)} saniye`; };
+for (const k of ['sozAra', 'sozSure']) { $('#' + k).oninput = e => { D[k] = +e.target.value; sozAyarYaz(); }; $('#' + k).onchange = () => { sakla(); sozPlan(); }; }
+$('#sozler').onchange = e => { D.sozler = e.target.checked; sakla(); sozPlan(); sozKur(); };
 
 // Seans: yalnızca ses gerçekten gelirken işler, beş saniyede bir. Diske yazılmaz.
 let sonSes = 0, sayT = Date.now(); const vur = { n: 0, ort: 0, son: 0 }; const seans = Hatira.bos(); for (const k of Object.keys(localStorage)) if (k.startsWith('mekanAy.')) localStorage.removeItem(k); // 1.8.0'ın aylık sayacı
@@ -89,26 +91,34 @@ document.addEventListener('keydown', e => { if (!oz) return; if (e.key === 'Esca
 // Beklenmedik anlar: ilki 1-2,5 dakikada, sonra 3-7 dakikada bir. Ortam sıfırsa ve uyku kuruluyken olmaz.
 let olayZ, olayS, olayda = false;
 function olayKur(ilk) { clearTimeout(olayZ); if (OLAY[V.id]) olayZ = setTimeout(() => { if ((acik || izliyor) && D.ortam > 0 && !uyku) olayTetik(); olayKur(); }, (ilk ? 60 + 90 * Math.random() : 180 + 240 * Math.random()) * 1000); }
-function olayTetik() { const o = OLAY[V.id]; if (!o || olayda) return; olayda = true; clearTimeout(olayS); olayS = setTimeout(() => { olayda = false; }, o.sn * 1000 + 500); const y = V, bas = () => { sahne.olayBas(o.ad, o.sn); const m = Sozler.OLAY_SOZ[o.ad]; if (m && Sozler.SOZ[y.id]) { sozKur(); setTimeout(() => { if (V === y && sahne.olay?.ad === o.ad) sozSoyle(m); }, Math.min(9500, o.sn * 450)); } }; if (acik && D.ortam > 0) motor.olay(V.id, bas); else bas(); }
+function olayTetik() { const o = OLAY[V.id]; if (!o || olayda) return; olayda = true; clearTimeout(olayS); olayS = setTimeout(() => { olayda = false; }, o.sn * 1000 + 500); const y = V, bas = () => { sahne.olayBas(o.ad, o.sn); const m = Sozler.OLAY_SOZ[o.ad]; if (m && Sozler.SOZ[y.id]) { setTimeout(() => { if (V === y && sahne.olay?.ad === o.ad) sozAraya([m]); }, Math.min(9500, o.sn * 450)); } }; if (acik && D.ortam > 0) motor.olay(V.id, bas); else bas(); }
 // Sözler: overthink yerlerinde planın altında bir cümle durur, izlerken arada bir belirir ve gider. Hepsi görülmeden aynısı gelmez.
-let sozZ, sozS; const sozTorba = {};
+let sozZ; const sozTorba = {};
 function sozCek() { const l = Sozler.SOZ[V.id]; if (!l || D.sozler === false) return ''; const h = new Date().getHours(); if (h >= 1 && h < 5 && Math.random() < 0.15) return Sozler.GEC[Math.floor(Math.random() * Sozler.GEC.length)];
   if (Math.random() < 0.22) { const a = Sozler.TUR[Tur.bul(calan, seans.sarki[calan]?.ses)]?.ara; if (a?.length && calan) return a[Math.floor(Math.random() * a.length)]; } // çalan şarkının türüne göre
   let t = sozTorba[V.id]; if (!t?.length) { const son = sozTorba['_' + V.id]; t = sozTorba[V.id] = l.filter(x => x !== son).sort(() => Math.random() - 0.5); } return sozTorba['_' + V.id] = t.pop(); }
 // Erva'nın adı yıldızın içinden çıkar: dokununca, bir de her izleyişte bir kez kendiliğinden
-let ervaZ, ervaS; const ervaSus = () => { clearTimeout(ervaS); $('#ervaSoz').classList.add('yok'); };
-function ervaSoyle() { const y = sahne.yildiz(), k = $('#ervaSoz'); if (!y || !izliyor) return false; const g = k.offsetWidth / 2 + 16; k.style.left = Math.min(innerWidth - g, Math.max(g, y[0])) + 'px'; k.style.top = y[1] + 'px'; k.style.setProperty('--dx', y[0] - parseFloat(k.style.left) + 'px'); void k.offsetWidth; k.classList.remove('yok'); clearTimeout(ervaS); ervaS = setTimeout(ervaSus, 9000 + diziSn(Sozler.ERVA)); clearTimeout(sozZ); sozSus(); sozZ = setTimeout(() => { sozDizi(Sozler.ERVA); sozZ = setTimeout(() => sozKur(), diziSn(Sozler.ERVA)); }, 4500); return true; }
-function ervaKur(yeni) { ervaSus(); clearTimeout(ervaZ); if (yeni) ervaKur.oldu = false; if (izliyor && !ervaKur.oldu) ervaZ = setTimeout(() => { if (ervaSoyle()) ervaKur.oldu = true; }, 24000); }
-const sozSus = () => { clearTimeout(sozS); $('#izleSoz').classList.add('yok'); };
-function sozSoyle(m) { if (!m || !izliyor || $('#izle').hidden || D.sozler === false || sahne.uyku > 0.3) return; clearTimeout(sozD); $('#izleSoz').textContent = m; $('#izleSoz').classList.remove('yok'); clearTimeout(sozS); sozS = setTimeout(sozSus, 6000 + m.length * 90); }
-let sozD; // uzun sözler: satırlar sırayla gelir, her biri okunacak kadar durur, sonuncusu biraz daha
-function sozDizi(l, i = 0) { clearTimeout(sozD); if (!l || !izliyor || $('#izle').hidden || D.sozler === false || sahne.uyku > 0.3) return; const k = $('#izleSoz'), son = i === l.length - 1, sn = 2600 + l[i].length * 68 + (son ? 2600 : 0); clearTimeout(sozS); k.textContent = l[i]; k.classList.remove('yok'); sozD = setTimeout(() => { sozSus(); if (!son) sozD = setTimeout(() => sozDizi(l, i + 1), 1900); }, 1800 + sn); }
-const diziSn = l => l.reduce((a, x) => a + 6300 + x.length * 68, 2600);
-function diziCek() { const l = Sozler.UZUN[V.id]; if (!l || D.sozler === false) return null; const a = '~' + V.id, i = sozTorba[a] = ((sozTorba[a] ?? (V.id === 'bosev' ? -1 : Math.floor(Math.random() * l.length) - 1)) + 1) % l.length; return l[i]; }
-let sozSira = 0;
-function sozKur(ilk) { clearTimeout(sozZ); clearTimeout(sozD); if (ilk) { sozSus(); sozSira = 0; } if (izliyor && Sozler.SOZ[V.id]) sozZ = setTimeout(() => { const l = ++sozSira % 3 === 2 ? diziCek() : null; if (l) { sozDizi(l); sozZ = setTimeout(() => sozKur(), diziSn(l)); } else { sozSoyle(sozCek()); sozKur(); } }, (ilk ? 5 : 32 + 28 * Math.random()) * 1000); }
+let ervaS; const ervaSus = () => { clearTimeout(ervaS); $('#ervaSoz').classList.add('yok'); };
+function ervaSoyle() { const y = sahne.yildiz(), k = $('#ervaSoz'); if (!y || !izliyor) return false; const g = k.offsetWidth / 2 + 16; k.style.left = Math.min(innerWidth - g, Math.max(g, y[0])) + 'px'; k.style.top = y[1] + 'px'; k.style.setProperty('--dx', y[0] - parseFloat(k.style.left) + 'px'); void k.offsetWidth; k.classList.remove('yok'); clearTimeout(ervaS); ervaS = setTimeout(ervaSus, 12000 + 23000 * KAT()); sozOnce = Sozler.ERVA; if (sozBos) { sozBekle(4000); } return true; }
+function ervaKur(yeni) { ervaSus(); if (yeni) ervaKur.oldu = false; } // kendiliğinden, izleyişin ikinci sözünde
+// Tek sıra: söz gelir, okunacak kadar durur, ayarlanan ara kadar boş kalır, sonraki gelir. Her üçüncüsü satır satır açılır.
+// Araya giren (tren, yıldız) sıradakinin yerine geçer, ekrandakini yarıda kesmez.
+const ARA = () => (D.sozAra ?? 10) * 1000, KAT = () => (D.sozSure ?? 100) / 100;
+let sozNo = 0, sozOnce = null, sozBos = true; const sozSus = () => $('#izleSoz').classList.add('yok');
+const sozKapali = () => !izliyor || $('#izle').hidden || D.sozler === false;
+function sozBekle(ms) { clearTimeout(sozZ); sozBos = true; if (!sozKapali() && (sozOnce || Sozler.SOZ[V.id])) sozZ = setTimeout(sozSonraki, ms); }
+function sozSonraki() {
+  if (sahne.uyku > 0.3) return sozBekle(10000); let l = sozOnce; sozOnce = null;
+  if (!l) { sozNo++; if (sozNo === 2 && !ervaKur.oldu && sahne.yildiz()) { ervaKur.oldu = true; if (ervaSoyle()) return; } l = sozNo % 3 === 0 && diziCek() || [sozCek()]; }
+  if (l[0]) sozSatir(l, 0); else sozBekle(ARA()); }
+function sozSatir(l, i) {
+  if (sozKapali()) return sozSus(); sozBos = false; const k = $('#izleSoz'), son = i === l.length - 1; k.textContent = l[i]; k.classList.remove('yok');
+  sozZ = setTimeout(() => { sozSus(); if (son) sozBekle(1800 + (sozOnce ? 700 : ARA())); else sozZ = setTimeout(() => sozSatir(l, i + 1), 2000); }, 1800 + (2400 + l[i].length * 65 + (son && l.length > 1 ? 1500 : 0)) * KAT()); }
+function sozAraya(l) { if (sozKapali()) return; sozOnce = l; if (sozBos) sozBekle(300); }
+function sozKur() { clearTimeout(sozZ); sozSus(); sozNo = 0; sozOnce = null; sozBekle(4000); } // yer değişince ya da izle açılınca baştan
+function diziCek() { const l = Sozler.UZUN[V.id]; if (!l) return null; const a = '~' + V.id, i = sozTorba[a] = ((sozTorba[a] ?? (V.id === 'bosev' ? -1 : Math.floor(Math.random() * l.length) - 1)) + 1) % l.length; return l[i]; }
 let sozP; function sozPlan() { clearInterval(sozP); const k = $('#soz'); k.classList.remove('yok'); k.textContent = tur ? '' : sozCek(); // planda da yarım dakikada bir değişir
-  if (k.textContent) sozP = setInterval(() => { if (izliyor || oz || document.hidden || document.querySelector('dialog[open]')) return; k.classList.add('yok'); setTimeout(() => { k.textContent = tur ? '' : sozCek(); k.classList.remove('yok'); }, 1300); }, 28000); }
+  if (k.textContent) sozP = setInterval(() => { if (izliyor || oz || document.hidden || document.querySelector('dialog[open]')) return; k.classList.add('yok'); setTimeout(() => { k.textContent = tur ? '' : sozCek(); k.classList.remove('yok'); }, 1300); }, 1300 + 8000 * KAT() + ARA()); }
 function olayBitir() { clearTimeout(olayS); olayda = false; motor.olayDur(); sahne.olay = null; }
 
 // Uyku: son bölümde müzik uzaklaşır, sahnenin ışıkları tek tek söner, sonunda çalan şarkı duraklatılır
@@ -134,7 +144,7 @@ function sec(id) {
   $('#yeni').hidden = gor !== 'b'; $('#liste').classList.toggle('kisa', gor === 'b'); $('#ortamK').hidden = !V.ortam && !OLAY[V.id];
   for (const b of $('#liste').children) { b.hidden = b.dataset.g !== lg; const s = b.dataset.id === ana(V).id; b.setAttribute('aria-checked', s); b.tabIndex = s ? 0 : -1; }
   const k = document.documentElement.style; k.setProperty('--bg', V.renk.bg); k.setProperty('--ink', V.renk.ink); k.setProperty('--isik', V.renk.isik); kopru.renk(V.renk);
-  const p = D.yer[V.id] || V.pos; plan.ayar(V, p); motor.mekan(V, p); bilgi(); bagGoster(); sahneGoster(); olayKur(true); sozPlan(); sozKur(true); ervaKur();
+  const p = D.yer[V.id] || V.pos; plan.ayar(V, p); motor.mekan(V, p); bilgi(); bagGoster(); sahneGoster(); olayKur(true); sozPlan(); sozKur(); ervaKur();
 }
 function yerDugmesi(v) { const b = document.createElement('button'); b.textContent = v.ad; b.dataset.id = v.id; b.dataset.g = v.grup || 'k'; b.type = 'button'; b.setAttribute('role', 'radio'); b.onclick = () => { turDur(); ruh = null; sec(v.id); }; $('#liste').append(b); }
 for (const v of VENUES) if (!v.gizli) yerDugmesi(v);

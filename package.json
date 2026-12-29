@@ -1,7 +1,7 @@
 {
   "name": "mekan",
   "productName": "Mekan",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "description": "Kulaklıkta çalan her şeyi seçtiğin mekânda çalıyormuş gibi duyuran uygulama",
   "main": "src/main.js",
   "license": "MIT",

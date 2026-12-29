@@ -48,7 +48,9 @@
   <ul id="sarkiListe"></ul>
   <label class="tik"><input type="checkbox" id="gotur"> Şarkı çalınca beni oraya götür</label>
   <label class="tik"><input type="checkbox" id="kapanis"> Mekân'ı kapatırken seansın özetini göster</label>
-  <label class="tik"><input type="checkbox" id="sozler"> Overthink yerlerinde arada bir söz göster</label>
+  <label class="tik"><input type="checkbox" id="sozler"> Overthink yerlerinde söz göster</label>
+  <label class="ayar">Sözler arasında <input type="range" id="sozAra" min="2" max="60" step="1"><output id="sozAraO"></output></label>
+  <label class="ayar">Ekranda kalma <input type="range" id="sozSure" min="50" max="250" step="25"><output id="sozSureO"></output></label>
   <p>Şarkıların ve notların yalnızca bu bilgisayarda durur. Seans özeti kapanınca silinir.</p>
   <div><button value="kapat">Kapat</button></div>
 </form></dialog>

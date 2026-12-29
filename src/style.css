@@ -112,3 +112,7 @@ dialog form>div:last-child{display:flex;justify-content:flex-end;gap:10px;margin
 #ozet button{pointer-events:auto;border:0;border-radius:6px;padding:9px 16px;background:rgba(0,0,0,.72);color:#fff;cursor:pointer}
 #ozet button:hover{background:#000}
 #ozet button:disabled{opacity:.4;cursor:default}
+.ayar{display:grid;grid-template-columns:120px 1fr 78px;gap:12px;align-items:center;margin:8px 0 8px 28px}
+.ayar input::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--bg) var(--d),color-mix(in srgb,var(--bg) 25%,transparent) var(--d))}
+.ayar input::-webkit-slider-thumb{background:var(--bg)}
+.ayar output{text-align:right;font-variant-numeric:tabular-nums}

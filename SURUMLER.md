@@ -1,5 +1,11 @@
 # Sürümler
 
+## 1.9.3
+
+- Sözler artık düzenli aralıklarla geliyor, birbirini yarıda kesmiyor
+- Ne sıklıkta geleceğini ve ekranda ne kadar kalacağını "Şarkılar"dan ayarlayabilirsin
+- Bütün sözler Türkçe
+
 ## 1.9.2
 
 - Yeni yazılar

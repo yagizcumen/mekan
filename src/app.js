@@ -100,7 +100,7 @@ let sozZ; const sozTorba = {};
 function sozCek() { const l = Sozler.SOZ[V.id]; if (!l || D.sozler === false) return ''; const h = new Date().getHours(); if (h >= 1 && h < 5 && Math.random() < 0.15) return Sozler.GEC[Math.floor(Math.random() * Sozler.GEC.length)];
   if (Math.random() < 0.22) { const a = Sozler.TUR[Tur.bul(calan, seans.sarki[calan]?.ses)]?.ara; if (a?.length && calan) return a[Math.floor(Math.random() * a.length)]; } // çalan şarkının türüne göre
   let t = sozTorba[V.id]; if (!t?.length) { const son = sozTorba['_' + V.id]; t = sozTorba[V.id] = l.filter(x => x !== son).sort(() => Math.random() - 0.5); } return sozTorba['_' + V.id] = t.pop(); }
-// Erva'nın adı yıldızın içinden çıkar: dokununca, bir de her izleyişte bir kez kendiliğinden
+// Erva'nın adı yıldızın içinden çıkar
 let ervaS; const ervaSus = () => { clearTimeout(ervaS); $('#ervaSoz').classList.add('yok'); };
 // Yalnızca yıldıza basınca açılır, 8 saniye sonra söner
 function ervaSoyle() { const y = sahne.yildiz(), k = $('#ervaSoz'); if (!y || !izliyor) return false; const g = k.offsetWidth / 2 + 16; k.style.left = Math.min(innerWidth - g, Math.max(g, y[0])) + 'px'; k.style.top = y[1] + 'px'; k.style.setProperty('--dx', y[0] - parseFloat(k.style.left) + 'px'); void k.offsetWidth; k.classList.remove('yok'); clearTimeout(ervaS); ervaS = setTimeout(ervaSus, 8000); sozOnce = Sozler.ERVA; if (sozBos) { sozBekle(4000); } return true; }
@@ -108,17 +108,27 @@ function ervaSoyle() { const y = sahne.yildiz(), k = $('#ervaSoz'); if (!y || !i
 // Araya giren (tren, yıldız) sıradakinin yerine geçer, ekrandakini yarıda kesmez.
 const ARA = () => (D.sozAra ?? 10) * 1000, KAT = () => (D.sozSure ?? 100) / 100;
 let sozNo = 0, sozOnce = null, sozBos = true; const sozSus = () => $('#izleSoz').classList.add('yok');
-const sozKapali = () => !izliyor || $('#izle').hidden || D.sozler === false;
+const sozKapali = () => !izliyor || $('#izle').hidden || (D.sozler === false && !hikaye); let hikaye = false, anneanne = false; // hikaye: düğmeyle istenen, sözler kapalıyken de okunur
 function sozBekle(ms) { clearTimeout(sozZ); sozBos = true; if (!sozKapali() && (sozOnce || Sozler.SOZ[V.id])) sozZ = setTimeout(sozSonraki, ms); }
 function sozSonraki() {
   if (sahne.uyku > 0.3) return sozBekle(10000); let l = sozOnce; sozOnce = null;
-  if (!l) { sozNo++; l = sozNo % 3 === 0 && diziCek() || [sozCek()]; }
+  if (!l) { sozNo++; l = (sozNo % 3 === 0 || (V.id === 'bosev' && !anneanne)) && diziCek() || [sozCek()]; }
   if (l[0]) sozSatir(l, 0); else sozBekle(ARA()); }
 function sozSatir(l, i) {
-  if (sozKapali()) return sozSus(); sozBos = false; const k = $('#izleSoz'), son = i === l.length - 1; k.textContent = l[i]; k.classList.remove('yok');
-  sozZ = setTimeout(() => { sozSus(); if (son) sozBekle(1800 + (sozOnce ? 700 : ARA())); else sozZ = setTimeout(() => sozSatir(l, i + 1), 2000); }, 1800 + (2400 + l[i].length * 65 + (son && l.length > 1 ? 1500 : 0)) * KAT()); }
+  if (sozKapali()) return sozSus(); sozBos = false; const k = $('#izleSoz'), son = i === l.length - 1; k.textContent = l[i]; k.classList.remove('yok'); if (l === Sozler.UZUN.bosev[0]) { anneanne = true; sahne.resimAc(i); }
+  sozZ = setTimeout(() => { sozSus(); if (son) { hikaye = false; setTimeout(() => sahne.resimBirak(), 2500); } if (son) sozBekle(1800 + (sozOnce ? 700 : ARA())); else sozZ = setTimeout(() => sozSatir(l, i + 1), 2000); }, 1800 + (2400 + l[i].length * 65 + (son && l.length > 1 ? 1500 : 0)) * KAT()); }
 function sozAraya(l) { if (sozKapali()) return; sozOnce = l; if (sozBos) sozBekle(300); }
-function sozKur() { clearTimeout(sozZ); sozSus(); sozNo = 0; sozOnce = null; sozBekle(4000); } // yer değişince ya da izle açılınca baştan
+function hikayeAnlat() { const l = V.id === 'bosev' && !anneanne ? Sozler.UZUN.bosev[0] : diziCek(); if (!l) return; if (l === Sozler.UZUN.bosev[0]) sozTorba['~bosev'] = 0; clearTimeout(sozZ); sozSus(); sozOnce = null; hikaye = true; sozBos = false; sahne.resimBirak(); sozZ = setTimeout(() => sozSatir(l, 0), 1500); }
+$('#izleHikaye').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); hikayeAnlat(); };
+// Söyleyemediğin: yazılan cümle bir süre durur, harfleri göğe dağılır. Hiçbir yere kaydedilmez.
+let soyZ; const soyKapat = () => { $('#soyle').hidden = true; $('#soyleM').value = ''; };
+function soyBitir() { clearTimeout(soyZ); soyKapat(); $('#soylenen').replaceChildren(); $('#soylenen').className = ''; }
+$('#izleSoyle').onclick = e => { e.stopPropagation(); soyBitir(); clearTimeout(sozZ); sozSus(); hikaye = sozBos = false; sozOnce = null; sahne.resimBirak(); $('#soyle').hidden = false; $('#soyleM').focus(); };
+$('#soyle').onclick = e => e.stopPropagation(); $('#soyleM').onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); soyKapat(); sozBekle(3000); } };
+$('#soyle').onsubmit = e => { e.preventDefault(); const m = $('#soyleM').value.trim(); soyKapat(); $('#soyleM').blur(); if (!m) return sozBekle(3000); const k = $('#soylenen');
+  k.replaceChildren(...m.split(/\s+/).flatMap((w, i) => { const s = document.createElement('span'); s.append(...[...w].map(h => { const q = document.createElement('i'); q.textContent = h; q.style.cssText = `--x:${Math.round(Math.random() * 260 - 90)}px;--y:${Math.round(-180 - Math.random() * 320)}px;--r:${Math.round(Math.random() * 80 - 40)}deg;--g:${(Math.random() * 2.6).toFixed(2)}s`; return q; })); return i ? [' ', s] : [s]; })); void k.offsetWidth; k.className = 'var';
+  soyZ = setTimeout(() => { k.className = 'var git'; soyZ = setTimeout(() => { soyBitir(); if (!izliyor) return; hikaye = true; sozSatir([Sozler.SOYLENDI[Math.floor(Math.random() * Sozler.SOYLENDI.length)]], 0); }, 6800); }, 3200 + m.length * 45); };
+function sozKur() { clearTimeout(sozZ); sozSus(); hikaye = false; soyBitir(); sahne.resimBirak(); $('#izleHikaye').hidden = $('#izleSoyle').hidden = !Sozler.UZUN[V?.id]; sozNo = 0; sozOnce = null; sozBekle(4000); } // yer değişince ya da izle açılınca baştan
 function diziCek() { const l = Sozler.UZUN[V.id]; if (!l) return null; const a = '~' + V.id, i = sozTorba[a] = ((sozTorba[a] ?? (V.id === 'bosev' ? -1 : Math.floor(Math.random() * l.length) - 1)) + 1) % l.length; return l[i]; }
 let sozP; function sozPlan() { clearInterval(sozP); const k = $('#soz'); k.classList.remove('yok'); k.textContent = tur ? '' : sozCek(); // planda da yarım dakikada bir değişir
   if (k.textContent) sozP = setInterval(() => { if (izliyor || oz || document.hidden || document.querySelector('dialog[open]')) return; k.classList.add('yok'); setTimeout(() => { k.textContent = tur ? '' : sozCek(); k.classList.remove('yok'); }, 1300); }, 1300 + 8000 * KAT() + ARA()); }

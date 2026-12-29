@@ -2,6 +2,9 @@
 
 ## 1.9.5
 
+- İzle'de "Hikâyesini anlat": bulunduğun yerin hikâyesi satır satır gelir. 13 yeni hikâye var
+- Taşınmış ev'de anneannenin hikâyesi ilk sırada, anlatılırken duvardaki boş ize mutfağının resmi geri geliyor
+- "Söyleyemediğin": yazdığın cümle harf harf göğe dağılır, hiçbir yere kaydedilmez
 - Erva'nın yazısı artık kendiliğinden çıkmıyor, yıldızına basınca açılıp kısa süre sonra sönüyor
 
 ## 1.9.4

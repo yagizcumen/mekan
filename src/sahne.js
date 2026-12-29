@@ -1,7 +1,7 @@
 // İzleme sahneleri: her yer elle çizilir, dosya ya da video yok. Yükseklik hep 900 birim, genişlik ekrana göre değişir.
 // Değişmeyen kısımlar bir kez çizilip saklanır (sabit), hareketliler her karede. Işıklar gerçekten çalan sesin şiddetiyle oynar (e).
 (function (root) {
-  const H = 900, T2 = Math.PI * 2;
+  const H = 900, T2 = Math.PI * 2, kisit = (h, v, f) => f > 0 ? Math.min(h, v) : f < 0 ? Math.max(h, v) : h; // hedefi aşmadan yaklaş
   let g, W = 1440, t = 0, e = 0, b = 0, bn = 0, sira = 0, S = null; // g: tuval, e: müziğin anlık gücü (0-1), b: son vuruştan kalan (1'den 0'a), bn: vuruş sayısı, S: etkin Sahne
   const ol = ad => S.olay?.ad === ad ? S.olay.t : -1, yum = (v, a, z) => { const x = sinir((v - a) / (z - a)); return x * x * (3 - 2 * x); };
   const kar = (a, b, k) => a + (b - a) * k, sinir = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -150,6 +150,7 @@
         kadran(W * 0.53, H * 0.5, 52, { ink: '#2f2a3d', yuz: '#efe6df', san: '#d4543f' });
         const uz = ol('uzaktren'); if (uz >= 0) { const p = yum(uz, 3.5, 12), a = Math.sin(p * Math.PI) * 0.5, x = kar(px + pw, W * 0.95, p); g.save(); g.beginPath(); g.rect(0, 0, W * 0.86, fl); g.clip(); g.globalAlpha = a; for (let i = 0; i < 4; i++) cok([[x + i * 110, H * 0.1], [x + i * 110 + 74, H * 0.08], [x + i * 110 + 30, fl], [x + i * 110 - 60, fl]], '#ffe9b8'); g.restore(); }
         g.save(); g.translate(W * 0.47, 0); g.rotate(sal); cizgi([[0, 0], [0, 96]], '#2f2a3d', 4); yuv(-11, 92, 22, 28, 4, '#2f2a3d'); isik(0, 142, 280 + 50 * e, '255,214,160', 0.42 + 0.16 * e); top(0, 140, 22, '#ffe6bd'); g.restore();
+        if (S.resim?.g > 0) mutfak(W * 0.6, H * 0.15, 120, 170, S.resim);
         radyo(W * 0.4, H * 0.76, 270, { govde: '#5b3f8c', ic: '#2f2150', kol: '#d8ccdf', ekran: '#231a3c', yazi: '#ffd9a8', p: '255,205,150' });
         for (let i = 0; i < 40; i++) { const x = px + 60 + tohum(i) * 560 + Math.sin(t * 0.2 + i) * 30, y = H * 0.2 + (tohum(i + 30) + t * 0.006) % 1 * H * 0.7; g.globalAlpha = 0.25 + 0.3 * Math.sin(t * 0.6 + i * 2); if (g.globalAlpha > 0) kutu(x, y, 3, 3, '#f5edff'); } g.globalAlpha = 1;
       } },
@@ -479,13 +480,28 @@
       } }
   };
 
+  // Anneannenin mutfağı: taşınmış evde duvardaki boş ize resim geri gelir. Hikâyenin her cümlesinde bir şey eklenir, resim sonra da duvarda kalır.
+  function mutfak(x, y, w, h, r) {
+    const a = k => sinir(r.a[k] || 0); g.save(); g.globalAlpha = r.g; g.beginPath(); g.rect(x - 7, y - 7, w + 14, h + 14); g.clip(); kutu(x - 7, y - 7, w + 14, h + 14, '#4a2f25'); kutu(x - 3, y - 3, w + 6, h + 6, '#d8b98a'); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    kutu(x, y, w, h, dik(y, y + h, '#c9b48f', '#b89a78')); for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) kutu(x + i * 20 + 1, y + 62 + k * 14, 18, 12, (i + k) % 3 ? '#d9cdb4' : '#9db3a3');
+    kutu(x + 12, y + 12, 42, 42, '#f1e6cf'); kutu(x + 15, y + 15, 36, 36, dik(y + 15, y + 51, '#f0a868', '#f6d79a')); kutu(x + 32, y + 15, 2, 36, '#f1e6cf'); cok([[x + 13, y + 13], [x + 27, y + 13], [x + 15, y + 42]], '#f7f1e2'); cok([[x + 53, y + 13], [x + 39, y + 13], [x + 51, y + 42]], '#f7f1e2');
+    { const tx = x + 92, ty = y + 30, sal = a(1) * (1 - a(2)); yuv(tx - 11, ty - 13, 22, 30, 4, '#9c3f34'); top(tx, ty + 4, 7, '#f1e2c8'); top(tx, ty + 4, 2.6, '#9c3f34'); g.save(); g.translate(tx - 18 * sal, ty - 14 + 34 * sal); g.rotate(-1.2 * sal); yuv(-13, -4, 26, 6, 3, '#7a2d25'); yuv(-14, -4, 7, 9, 2, '#7a2d25'); yuv(7, -4, 7, 9, 2, '#7a2d25'); g.restore(); g.strokeStyle = '#7a2d25'; g.lineWidth = 1.3; g.beginPath(); for (let i = 0; i <= 24; i++) { const p = i / 24, qx = tx - 9 - 14 * sal * p + Math.sin(i * 1.6) * 1.8, qy = ty + 15 + Math.sin(p * Math.PI) * 14 + 5 * sal * p; i ? g.lineTo(qx, qy) : g.moveTo(qx, qy); } g.stroke(); }
+    kutu(x, y + 128, w, h - 128, '#e9dcc3'); for (let i = 0; i < 12; i++) kutu(x + i * 10, y + 146, 5, h, 'rgba(178,74,60,.5)'); kutu(x, y + 146, w, 1.5, 'rgba(178,74,60,.5)');
+    const px = x + 56, py = y + 128; if (a(2) > 0) { g.globalAlpha = r.g * a(2); elips(px, py + 5, 37, 11, 'rgba(70,35,20,.35)'); elips(px, py, 36, 11, '#8d8f95'); elips(px, py - 2, 32, 9.4, '#c98743'); elips(px, py - 3, 28, 7.6, '#d8492f'); elips(px, py - 3.4, 25, 6.4, '#f3c65b'); for (const [i, k] of [[-15, -3], [-4, -6.4], [9, -5.6], [17, -2.6], [3, -1], [-9, 0]]) elips(px + i, py + k, 3.5, 1.5, '#b5301f'); for (const [i, k] of [[-10, -5], [14, -5], [-1, -3.5], [10, -.6]]) elips(px + i, py + k, 2, 0.9, '#4d7a3a', 0.5); for (let i = 0; i < 4; i++) cizgi([[px - 26 + i * 17, py - 3 + (i % 2 ? -4 : 3)], [px, py - 3]], 'rgba(120,60,20,.35)', 0.8);
+      g.lineWidth = 2.4; g.lineCap = 'round'; for (let k = 0; k < 3; k++) { g.strokeStyle = 'rgba(255,250,240,.42)'; g.beginPath(); for (let i = 0; i <= 12; i++) { const qx = px - 14 + k * 14 + Math.sin(i * 0.6 - t * 1.3 + k * 2) * (1 + i * 0.3), qy = py - 11 - i * 2.8; i ? g.lineTo(qx, qy) : g.moveTo(qx, qy); } g.stroke(); } }
+    if (a(3) > 0) { g.globalAlpha = r.g * a(3); elips(x + 34, y + 155, 15, 5, 'rgba(70,35,20,.25)'); elips(x + 34, y + 153, 15, 5, '#fbf6ea'); elips(x + 34, y + 152.6, 10, 3.1, '#e6dcc8'); cok([[x + 28, y + 153], [x + 43, y + 149.6], [x + 40, y + 154.6]], '#f3c65b'); cizgi([[x + 40.4, y + 154.6], [x + 43.4, y + 149.6]], '#c98743', 2.2); cizgi([[x + 55, y + 148], [x + 55, y + 159]], '#8d8f95', 1.6); isik(x + w / 2, y + 95, 130, '255,196,110', 0.5 + 0.06 * Math.sin(t * 0.8)); }
+    g.globalAlpha = r.g * 0.22; cok([[x, y], [x + 40, y], [x, y + 70]], '#fff'); g.restore(); g.globalAlpha = 1;
+  }
+
   // Erva'nın yıldızı. Gökyüzü görünen her yerde aynı yıldız durur: müzikle oynamaz, uykuda bütün ışıklar sönünce de sönmez.
   const YILDIZ = { vapur: [0.44, 0.11], vapurust: [0.33, 0.1], sahil: [0.4, 0.12], yanoda: [0.1, 0.13], otobusdis: [0.48, 0.11], bosev: [0, 0.2, 215], karli: [0.46, 0.09], festival: [0.08, 0.17], stadyum: [0.3, 0.07], taverna: [0.36, 0.045], tapinak: [0.5, 0.07], otobus: [0.24, 0.24], benim: [0.3, 0.13], bosluk: [0.2, 0.17] };
   function yildizYeri(id) { const y = YILDIZ[id]; return y && [id === 'bosev' ? W * 0.12 + 85 : y[0] * W, y[1] * H]; }
   function ervaYildizi(id) { const y = yildizYeri(id); if (!y) return; const u = S.uyku; S.uyku = 0; const n = 0.9 + 0.1 * Math.sin(t * 0.5); isik(y[0], y[1], 46, '255,244,220', 0.75 * n); S.uyku = u; g.globalAlpha = n; for (const [a, b_] of [[15, 1.5], [1.5, 15]]) cok([[y[0] - a, y[1]], [y[0], y[1] - b_], [y[0] + a, y[1]], [y[0], y[1] + b_]], '#fffaf0'); top(y[0], y[1], 3.4, '#fff'); g.globalAlpha = 1; }
 
   class Sahne {
-    yildiz() { if (!this.acik || !this.olcek) return null; W = this.cv.width / this.olcek; const q = yildizYeri(this.id), k = this.cv.clientHeight / H; return q ? [q[0] * k, q[1] * k] : null; } // ekrandaki yeri
+    resimAc(adim) { this.resim ||= { g: 0, a: [] }; this.resim.adim = adim; this.yakT = 1; } // anneannenin mutfağı, adım adım
+    resimBirak() { this.yakT = 0; } // görüntü geri çekilir, resim duvarda kalır
+    yildiz() { if (!this.acik || !this.olcek || this.yak > 0.02) return null; W = this.cv.width / this.olcek; const q = yildizYeri(this.id), k = this.cv.clientHeight / H; return q ? [q[0] * k, q[1] * k] : null; } // ekrandaki yeri
     constructor(cv, dusuk) { // dusuk: ekran kartı kullanılmayan Windows'ta daha küçük ve seyrek çizim
       this.cv = cv; this.c = cv.getContext('2d', { alpha: false }); this.tavan = dusuk ? 600 : 1200; this.ara = dusuk ? 50 : 30; this.ortam = 0.5; this.yakin = 0.1; this.sarki = ''; this.sarkiT = 0; this.enc = 0.05; this.ham = 0; this.uyku = 0; this.olay = null; this.son_v = 0; this.oncekiH = 0;
       this.sakin = matchMedia('(prefers-reduced-motion:reduce)').matches; new ResizeObserver(() => this.#boy()).observe(cv);
@@ -503,9 +519,11 @@
       // vuruş: ses ortalamanın üstüne sıçrayınca, en sık saniyede 2,8 kez (hızlı yanıp sönme olmasın diye)
       this.oh = (this.oh ?? h) + (h - (this.oh ?? h)) * 0.08; if (!this.sakin && h > this.oh + 0.16 && t - this.son_v > 0.36) { this.son_v = t; b = 1; bn++; } else b *= Math.exp(-dt * 5.5);
       if (this.olay && (this.olay.t += this.sakin ? f / 1000 : dt) > this.olay.sn) this.olay = null; sira = 0;
-      S = this; g = this.c; W = this.cv.width / this.olcek; g.setTransform(this.olcek, 0, 0, this.olcek, 0, 0); g.globalAlpha = 1; g.lineJoin = 'round'; R[this.id].ciz(this.sakin ? 0.001 : dt);
+      S = this; g = this.c; W = this.cv.width / this.olcek; g.setTransform(this.olcek, 0, 0, this.olcek, 0, 0); g.globalAlpha = 1; g.lineJoin = 'round';
+      if (this.resim) { const r = this.resim, d = this.sakin ? 1 : dt; r.g = Math.min(1, r.g + d / 3); for (let i = 0; i <= r.adim; i++) r.a[i] = Math.min(1, (r.a[i] || 0) + d / 2.5); }
+      { const h = this.id === 'bosev' && !this.uyku ? this.yakT || 0 : 0, q = this.yakH = this.id !== 'bosev' ? 0 : kisit(h, (this.yakH || 0) + Math.sign(h - (this.yakH || 0)) * (this.sakin ? 1 : dt / 5), h - (this.yakH || 0)); this.yak = q * q * (3 - 2 * q); if (this.yak > 0) { const k = 1 + 1.75 * this.yak, cx = W * 0.6 + 60, cy = H * 0.15 + 85; g.translate(cx + (W / 2 - cx) * this.yak, cy + (H * 0.36 - cy) * this.yak); g.scale(k, k); g.translate(-cx, -cy); } } R[this.id].ciz(this.sakin ? 0.001 : dt);
       if (this.uyku > 0) { g.globalAlpha = 1; kutu(0, 0, W, H, `rgba(2,4,8,${Math.min(0.97, this.uyku ** 1.6)})`); }
-      g.globalAlpha = 1; ervaYildizi(this.id);
+      g.globalAlpha = 1; ervaYildizi(this.id); g.setTransform(this.olcek, 0, 0, this.olcek, 0, 0);
       if (this.ust) { g.globalAlpha = 1; this.ust(g, W, H, this.sakin ? 30 : this.ustT = (this.ustT || 0) + dt); }
     }
   }

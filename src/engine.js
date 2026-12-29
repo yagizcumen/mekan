@@ -11,7 +11,7 @@ class Motor {
     this.giris = g(1); this.basF = new BiquadFilterNode(c, { type: 'lowshelf', frequency: 95 });
     this.kuru = g(0); this.efekt = g(1); this.alkisKuru = g(0); this.cikis = g(this.ses);
     this.sinir = new AudioWorkletNode(c, 'sinirlayici', { outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' });
-    this.kaynak.connect(this.giris); this.kaynak.connect(this.kuru); this.giris.connect(this.basF);
+    this.tay = new AnalyserNode(c, { fftSize: 2048, smoothingTimeConstant: 0.5 }); this.kaynak.connect(this.tay); this.kaynak.connect(this.giris); this.kaynak.connect(this.kuru); this.giris.connect(this.basF);
     this.yankiG = g(0); this.yankiG.connect(this.efekt); this.kap = [0, 1].map(() => new BiquadFilterNode(c, { type: 'lowpass', frequency: 21000, Q: -3 }));
     this.olG = g(1); this.ortK = g(1); this.olS = g(1); this.olY = g(1); this.olS.connect(this.cikis); this.olY.connect(this.giris); this.uyF = new BiquadFilterNode(c, { type: 'lowpass', frequency: 21000, Q: -3 }); this.uyG = g(1);
     this.efekt.connect(this.kap[0]).connect(this.kap[1]).connect(this.olG).connect(this.cikis); this.kuru.connect(this.cikis); this.alkisKuru.connect(this.cikis);
@@ -122,6 +122,7 @@ class Motor {
     this.olBekle = null; const s = this.olK; this.olK = null; if (!this.ctx) return; const t = this.ctx.currentTime;
     for (const p of [this.olG.gain, this.ortK.gain]) { p.cancelScheduledValues(t); p.setTargetAtTime(1, t, 0.15); }
     if (s) { for (const p of [this.olS.gain, this.olY.gain]) { p.cancelScheduledValues(t); p.setTargetAtTime(0, t, 0.08); } s.stop(t + 0.5); } }
+  tayf() { if (!this.tay) return 0; const b = this.tayB ||= new Float32Array(1024), h = this.ctx.sampleRate / 2048; this.tay.getFloatFrequencyData(b); let a = 0, t = 0; for (let i = 2; i * h < 12000; i++) { const g = 10 ** (b[i] / 20); a += g * i * h; t += g; } return t > 1e-6 ? a / t : 0; } // tayfın ağırlık merkezi, Hz
   uyku(k) { if (!this.ctx) return; const t = this.ctx.currentTime; this.uyG.gain.setTargetAtTime((1 - k) ** 2, t, 0.6); this.uyF.frequency.setTargetAtTime(21000 * (350 / 21000) ** k, t, 0.6); }
   gecisSesi(tur) { // pencere mandalı, demir kapı, otobüsün havalı kapısı
     if (tur === 'araba') return this.kapiSesi(); if (!this.ctx || !this.calisiyor || !tur) return; const c = this.ctx, sr = c.sampleRate, sn = { pencere: 0.5, demir: 0.9, hava: 1.5 }[tur], n = Math.ceil(sr * sn), b = c.createBuffer(1, n, sr), x = b.getChannelData(0); let l = 0, h = 0;

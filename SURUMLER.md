@@ -1,9 +1,10 @@
 # Sürümler
 
-## 1.8.2
+## 1.9.0
 
 - Overthink yerlerinde artık arada bir bir söz beliriyor
-- Özetin kartları da sana bir şey söylüyor
+- Özet sana bir şey soruyor: dinlediğin türe ve kaldığın yere göre
+- Gökyüzünde hiç sönmeyen bir yıldız var. Erva için
 - Sözleri istemiyorsan "Şarkılar"dan kapatabilirsin
 
 ## 1.8.1

@@ -34,7 +34,9 @@ Başlat'a bas, mekân seç, plandaki kafanı sürükle. "Orijinali dinle"yi bas�
 
 **Özet:** Beş dakikadan uzun dinlediysen Mekân'ı kapatırken o seansın özeti açılır: ne kadar kaldın, hangi yollardan geçtin, hangi şarkıyla. "Kapat" ya da ikinci kez kapatmak uygulamayı kapatır, "Dinlemeye dön" geri götürür. Üstteki "Özet" o ana kadarkini gösterir. Seans diske yazılmaz. Kapanışta görmek istemezsen "Şarkılar"dan kapat.
 
-**Sözler:** Overthink yerlerinde planın altında bir cümle durur, izlerken de arada bir belirir. Tren gelince, gök gürleyince o ana özel olanı çıkar. "Şarkılar"dan kapatabilirsin. Hepsi `src/sozler.js` içinde.
+**Sözler:** Overthink yerlerinde planın altında bir cümle durur, izlerken de arada bir belirir. Tren gelince, gök gürleyince o ana özel olanı çıkar. "Şarkılar"dan kapatabilirsin. Hepsi `src/sozler.js` içinde. Tür, sanatçının adından `src/tur.js` içindeki listeyle, bulunamazsa sesin kendisinden kabaca çıkarılır, internete sorulmaz.
+
+**Erva için:** Gökyüzü görünen her sahnede aynı yıldız durur. Uyku bütün ışıkları söndürür, onu söndürmez.
 
 **Uyku:** Üstteki "Uyku" düğmesi 15, 30, 45 ve 60 dakika arasında geçer. Son bölümde müzik uzaklaşır, sonunda çalan şarkı duraklatılır. Duraklatılamazsa Mekân onu susturmaya devam eder. Windows katman modunda müzik kısılmaz, yalnızca sonunda durur.
 
@@ -74,6 +76,7 @@ Yağız Çümen: [GitHub](https://github.com/yagizcumen), [LinkedIn](https://www
 | `src/sahne.js` | İzleme sahneleri |
 | `src/calan.js` | Çalan şarkının adı, uyku sonunda duraklatma |
 | `src/hatira.js` | Şarkı bağları, seans ve özet kartları |
+| `src/tur.js` | Şarkının türü |
 | `src/sozler.js` | Overthink yerlerinin ve özetin sözleri |
 | `src/olay.js` | Beklenmedik anların sesleri |
 | `src/olcum.js` | Yankı ölçümü: süpürme, ters evrişim, sönüm süresi |

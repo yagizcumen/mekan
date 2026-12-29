@@ -29,7 +29,7 @@ function sahneYer(li) { if (V.duvar) sahne.yakin = li.y < V.duvar ? 1 : Math.max
 function sahneGoster() { const v = izliyor && Sahne.var(V); $('#izle').hidden = !v; if (v) { $('#sahne').setAttribute('aria-label', V.ad); sahne.ac(V); } else sahne.kapat(); }
 const izUyar = () => { $('#izle').classList.remove('sakin'); clearTimeout(izT); izT = setTimeout(() => $('#izle').classList.add('sakin'), 3000); };
 function izle(a) { if (a === izliyor) return; izliyor = a; sahneGoster(); sozKur(true); calanAyar(a); kopru.ekran(a && !uyku); if (!a && uyku?.bitti) uykuBirak(); if (a) { izUyar(); document.activeElement?.blur(); document.documentElement.requestFullscreen().catch(() => {}); } else { if (document.fullscreenElement) document.exitFullscreen(); $('#izleAc').focus(); } }
-$('#izleAc').onclick = () => izle(true); $('#izle').onclick = () => izle(false); $('#izle').onmousemove = izUyar; $('#izleOlay').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); olayTetik(); }; $('#izleKapi').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); $('#kapi').click(); };
+$('#izleAc').onclick = () => izle(true); $('#izle').onclick = e => { if (sahne.yildizda(e.clientX, e.clientY)) { $('#izleSoz').textContent = 'Rest in peace, Erva'; $('#izleSoz').classList.remove('yok'); clearTimeout(sozS); sozS = setTimeout(sozSus, 8000); return; } izle(false); }; $('#izle').onmousemove = izUyar; $('#izleOlay').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); olayTetik(); }; $('#izleKapi').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); $('#kapi').click(); };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) izle(false); });
 document.addEventListener('keydown', e => { if (!izliyor || $('#izle').hidden || document.querySelector('dialog[open]')) return; const y = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (e.key === 'Escape') izle(false); else if (e.key === ' ') { e.preventDefault(); if (!$('#kapi').hidden) $('#kapi').click(); } else if (y) { e.preventDefault(); const l = VENUES.filter(v => Sahne.var(v) && !v.gizli), n = l.length; turDur(); ruh = null; sec(l[(l.indexOf(ana(V)) + y + n) % n].id); } });
 // Şarkılar hep bir yerlere aittir zaten: şarkı bir yere bağlanır, yeniden çalınca Mekân oraya döner, bitince eski yere
@@ -59,8 +59,8 @@ function sarkiListe() {
 $('#sarkiAc').onclick = () => { sarkiListe(); $('#gotur').checked = D.gotur !== false; $('#kapanis').checked = D.kapanis !== false; $('#sozler').checked = D.sozler !== false; $('#sarkilar').showModal(); }; $('#gotur').onchange = e => { D.gotur = e.target.checked; sakla(); }; $('#kapanis').onchange = e => { D.kapanis = e.target.checked; sakla(); ozetliAyar(); }; $('#sozler').onchange = e => { D.sozler = e.target.checked; sakla(); sozPlan(); sozKur(true); };
 
 // Seans: yalnızca ses gerçekten gelirken işler, beş saniyede bir. Diske yazılmaz.
-let sonSes = 0, sayT = Date.now(); const seans = Hatira.bos(); for (const k of Object.keys(localStorage)) if (k.startsWith('mekanAy.')) localStorage.removeItem(k); // 1.8.0'ın aylık sayacı
-setInterval(() => { const n = Date.now(), g = Math.min(10, (n - sayT) / 1000); sayT = n; if (!acik || !V || n - sonSes > 6000) return; const y = ana(V); Hatira.ekle(seans, g, n, y.id, y.ad, calan); ozetliAyar(); }, 5000);
+let sonSes = 0, sayT = Date.now(); const vur = { n: 0, ort: 0, son: 0 }; const seans = Hatira.bos(); for (const k of Object.keys(localStorage)) if (k.startsWith('mekanAy.')) localStorage.removeItem(k); // 1.8.0'ın aylık sayacı
+setInterval(() => { const n = Date.now(), g = Math.min(10, (n - sayT) / 1000); sayT = n; if (!acik || !V || n - sonSes > 6000) return; const y = ana(V); Hatira.ekle(seans, g, n, y.id, y.ad, calan, { v: vur.n / g, p: motor.tayf() }); vur.n = 0; ozetliAyar(); }, 5000);
 let ozetli = false; const ozetliAyar = () => { const v = D.kapanis !== false && seans.sn >= Hatira.EN_AZ; if (v !== ozetli) kopru.ozetli(ozetli = v); }; // ana süreç kapatmadan önce buna bakar
 
 // Özet: kartların arkasında o yerin sahnesi yaşar
@@ -92,6 +92,7 @@ function olayTetik() { const o = OLAY[V.id]; if (!o || olayda) return; olayda = 
 // Sözler: overthink yerlerinde planın altında bir cümle durur, izlerken arada bir belirir ve gider. Hepsi görülmeden aynısı gelmez.
 let sozZ, sozS; const sozTorba = {};
 function sozCek() { const l = Sozler.SOZ[V.id]; if (!l || D.sozler === false) return ''; const h = new Date().getHours(); if (h >= 1 && h < 5 && Math.random() < 0.15) return Sozler.GEC[Math.floor(Math.random() * Sozler.GEC.length)];
+  if (Math.random() < 0.22) { const a = Sozler.TUR[Tur.bul(calan, seans.sarki[calan]?.ses)]?.ara; if (a?.length && calan) return a[Math.floor(Math.random() * a.length)]; } // çalan şarkının türüne göre
   let t = sozTorba[V.id]; if (!t?.length) { const son = sozTorba['_' + V.id]; t = sozTorba[V.id] = l.filter(x => x !== son).sort(() => Math.random() - 0.5); } return sozTorba['_' + V.id] = t.pop(); }
 const sozSus = () => { clearTimeout(sozS); $('#izleSoz').classList.add('yok'); };
 function sozSoyle(m) { if (!m || !izliyor || $('#izle').hidden || D.sozler === false || sahne.uyku > 0.3) return; $('#izleSoz').textContent = m; $('#izleSoz').classList.remove('yok'); clearTimeout(sozS); sozS = setTimeout(sozSus, 5000 + m.length * 90); }
@@ -221,7 +222,7 @@ function yetisiyorMu(b) { const n = Date.now(); if (yetisiyorMu.b !== undefined 
 kopru.koru(m => { durdur().then(() => uyar(m)); });
 kopru.yeniden(yenile); navigator.mediaDevices.addEventListener('devicechange', async () => { if (acik && await imza() !== cikisImza) yenile(); });
 motor.olcum = m => {
-  if (!acik) return; yetisiyorMu(m.bosalma); uykuDinle(m.tepe); if (m.tepe > 1e-4) sonSes = Date.now(); ozSahne.vurus(m.tepe);
+  if (!acik) return; yetisiyorMu(m.bosalma); uykuDinle(m.tepe); if (m.tepe > 1e-4) sonSes = Date.now(); vur.ort += (m.tepe - vur.ort) * 0.08; if (m.tepe > vur.ort * 1.3 && Date.now() - vur.son > 190) { vur.son = Date.now(); vur.n++; } ozSahne.vurus(m.tepe);
   if (motor.an) { const x = new Float32Array(1024); motor.an.getFloatTimeDomainData(x); m.tepe = Math.max(...x.map(Math.abs)); }
   plan.vurus(m.tepe); sahne.vurus(m.tepe);
   if (m.tepe > 1e-5) { if (sessizlik > 1) uyar(null); sessizlik = -1e9; } else sessizlik += 12 * 128 / motor.ctx.sampleRate;

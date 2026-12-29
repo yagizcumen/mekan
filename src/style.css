@@ -78,6 +78,7 @@ dialog form>div:last-child{display:flex;justify-content:flex-end;gap:10px;margin
 @media (max-width:1000px){footer{gap:14px;padding-inline:20px}#ac{min-width:104px;padding-inline:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 #imza{position:fixed;right:32px;bottom:9px;font-size:13px;line-height:20px;display:flex;gap:12px}
+#erva{position:fixed;left:36px;bottom:9px;font-size:13px;line-height:20px;display:flex;align-items:center;gap:7px}
 #imza button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 #imza button:hover{color:var(--isik)}
 #imza button:focus-visible{outline:2px solid var(--isik);outline-offset:3px}

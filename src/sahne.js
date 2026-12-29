@@ -479,7 +479,13 @@
       } }
   };
 
+  // Erva'nın yıldızı. Gökyüzü görünen her yerde aynı yıldız durur: müzikle oynamaz, uykuda bütün ışıklar sönünce de sönmez.
+  const YILDIZ = { vapur: [0.44, 0.11], vapurust: [0.33, 0.1], sahil: [0.4, 0.12], yanoda: [0.1, 0.13], otobusdis: [0.48, 0.11], bosev: [0, 0.2, 215], karli: [0.46, 0.09], festival: [0.08, 0.17], stadyum: [0.3, 0.07], taverna: [0.36, 0.045], tapinak: [0.5, 0.07], otobus: [0.24, 0.24], benim: [0.3, 0.13], bosluk: [0.2, 0.17] };
+  function yildizYeri(id) { const y = YILDIZ[id]; return y && [id === 'bosev' ? W * 0.12 + 85 : y[0] * W, y[1] * H]; }
+  function ervaYildizi(id) { const y = yildizYeri(id); if (!y) return; const u = S.uyku; S.uyku = 0; const n = 0.9 + 0.1 * Math.sin(t * 0.5); isik(y[0], y[1], 46, '255,244,220', 0.75 * n); S.uyku = u; g.globalAlpha = n; for (const [a, b_] of [[15, 1.5], [1.5, 15]]) cok([[y[0] - a, y[1]], [y[0], y[1] - b_], [y[0] + a, y[1]], [y[0], y[1] + b_]], '#fffaf0'); top(y[0], y[1], 3.4, '#fff'); g.globalAlpha = 1; }
+
   class Sahne {
+    yildizda(x, y) { const q = this.acik && (W = this.cv.width / this.olcek, yildizYeri(this.id)), k = this.cv.clientHeight / H; return !!q && Math.hypot(q[0] * k - x, q[1] * k - y) < 34; }
     constructor(cv, dusuk) { // dusuk: ekran kartı kullanılmayan Windows'ta daha küçük ve seyrek çizim
       this.cv = cv; this.c = cv.getContext('2d', { alpha: false }); this.tavan = dusuk ? 600 : 1200; this.ara = dusuk ? 50 : 30; this.ortam = 0.5; this.yakin = 0.1; this.sarki = ''; this.sarkiT = 0; this.enc = 0.05; this.ham = 0; this.uyku = 0; this.olay = null; this.son_v = 0; this.oncekiH = 0;
       this.sakin = matchMedia('(prefers-reduced-motion:reduce)').matches; new ResizeObserver(() => this.#boy()).observe(cv);
@@ -499,6 +505,7 @@
       if (this.olay && (this.olay.t += this.sakin ? f / 1000 : dt) > this.olay.sn) this.olay = null; sira = 0;
       S = this; g = this.c; W = this.cv.width / this.olcek; g.setTransform(this.olcek, 0, 0, this.olcek, 0, 0); g.globalAlpha = 1; g.lineJoin = 'round'; R[this.id].ciz(this.sakin ? 0.001 : dt);
       if (this.uyku > 0) { g.globalAlpha = 1; kutu(0, 0, W, H, `rgba(2,4,8,${Math.min(0.97, this.uyku ** 1.6)})`); }
+      g.globalAlpha = 1; ervaYildizi(this.id);
       if (this.ust) { g.globalAlpha = 1; this.ust(g, W, H, this.sakin ? 9 : this.ustT = (this.ustT || 0) + dt); }
     }
   }

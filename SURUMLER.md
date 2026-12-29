@@ -1,5 +1,11 @@
 # Sürümler
 
+## 1.8.2
+
+- Overthink yerlerinde artık arada bir bir söz beliriyor
+- Özetin kartları da sana bir şey söylüyor
+- Sözleri istemiyorsan "Şarkılar"dan kapatabilirsin
+
 ## 1.8.1
 
 - Özet artık seanslık: Mekân'ı kapatırken o gece nerede kaldığını, yolunu ve şarkını gösteriyor

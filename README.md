@@ -34,6 +34,8 @@ Başlat'a bas, mekân seç, plandaki kafanı sürükle. "Orijinali dinle"yi bas�
 
 **Özet:** Beş dakikadan uzun dinlediysen Mekân'ı kapatırken o seansın özeti açılır: ne kadar kaldın, hangi yollardan geçtin, hangi şarkıyla. "Kapat" ya da ikinci kez kapatmak uygulamayı kapatır, "Dinlemeye dön" geri götürür. Üstteki "Özet" o ana kadarkini gösterir. Seans diske yazılmaz. Kapanışta görmek istemezsen "Şarkılar"dan kapat.
 
+**Sözler:** Overthink yerlerinde planın altında bir cümle durur, izlerken de arada bir belirir. Tren gelince, gök gürleyince o ana özel olanı çıkar. "Şarkılar"dan kapatabilirsin. Hepsi `src/sozler.js` içinde.
+
 **Uyku:** Üstteki "Uyku" düğmesi 15, 30, 45 ve 60 dakika arasında geçer. Son bölümde müzik uzaklaşır, sonunda çalan şarkı duraklatılır. Duraklatılamazsa Mekân onu susturmaya devam eder. Windows katman modunda müzik kısılmaz, yalnızca sonunda durur.
 
 **Kendi yerim:** Kulaklığı çıkar, hoparlörü aç. Mekân 7 saniyelik bir süpürme çalar, mikrofonla dinler ve odanın dürtü yanıtını hesaplar. Kayıt bilgisayarında kalır. Sessiz bir ortamda, hoparlörden bir iki metre uzakta daha iyi sonuç verir.
@@ -72,6 +74,7 @@ Yağız Çümen: [GitHub](https://github.com/yagizcumen), [LinkedIn](https://www
 | `src/sahne.js` | İzleme sahneleri |
 | `src/calan.js` | Çalan şarkının adı, uyku sonunda duraklatma |
 | `src/hatira.js` | Şarkı bağları, seans ve özet kartları |
+| `src/sozler.js` | Overthink yerlerinin ve özetin sözleri |
 | `src/olay.js` | Beklenmedik anların sesleri |
 | `src/olcum.js` | Yankı ölçümü: süpürme, ters evrişim, sönüm süresi |
 

@@ -34,7 +34,7 @@
   <p id="kabloDurum"></p>
   <div><button value="kapat">Kapat</button><button id="kabloAc" type="button">Tam moda geç</button></div>
 </form></dialog>
-<div id="ozet" hidden><canvas id="ozetCv" role="img"></canvas><div><button id="ozGeri" type="button">Geri</button><button id="ozIleri" type="button">İleri</button><button id="ozKaydet" type="button">Görseli kaydet</button><button id="ozVazgec" type="button" hidden>Dinlemeye dön</button><button id="ozKapat" type="button">Kapat</button></div></div>
+<div id="ozet" hidden><canvas id="ozetCv" role="img"></canvas><div><button id="ozGeri" type="button">Geri</button><button id="ozIleri" type="button">İleri</button><button id="ozKaydet" type="button">Görseli kaydet</button><button id="ozTur" type="button" hidden></button><button id="ozVazgec" type="button" hidden>Dinlemeye dön</button><button id="ozKapat" type="button">Kapat</button></div></div>
 <dialog id="bag"><form method="dialog">
   <h2>Bu şarkı buraya ait</h2>
   <p id="bagSoz"></p>
@@ -51,8 +51,8 @@
   <label class="tik"><input type="checkbox" id="sozler"> Overthink yerlerinde söz göster</label>
   <label class="ayar">Sözler arasında <input type="range" id="sozAra" min="2" max="60" step="1"><output id="sozAraO"></output></label>
   <label class="ayar">Ekranda kalma <input type="range" id="sozSure" min="50" max="250" step="25"><output id="sozSureO"></output></label>
-  <p>Şarkıların ve notların yalnızca bu bilgisayarda durur. Seans özeti kapanınca silinir.</p>
-  <div><button value="kapat">Kapat</button></div>
+  <p>Şarkıların, notların ve özet kaydın yalnızca bu bilgisayarda durur.</p>
+  <div><button id="kayitSil" type="button">Özet kaydını sil</button><button value="kapat">Kapat</button></div>
 </form></dialog>
 <dialog id="olc"><form method="dialog">
   <h2>Bir yerin yankısını kaydet</h2>

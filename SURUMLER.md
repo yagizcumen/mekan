@@ -1,5 +1,11 @@
 # Sürümler
 
+## 1.9.4
+
+- Genel özet: bütün gecelerin toplamı artık kayıtlı duruyor
+- Mekân'ı kapatıp açınca seans kaldığı yerden sürüyor, her seferinde baştan beş dakika istemiyor
+- Özet kaydını "Şarkılar"dan silebilirsin
+
 ## 1.9.3
 
 - Sözler artık düzenli aralıklarla geliyor, birbirini yarıda kesmiyor

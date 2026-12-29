@@ -32,7 +32,7 @@ Başlat'a bas, mekân seç, plandaki kafanı sürükle. "Orijinali dinle"yi bas�
 
 **Şarkılar hep bir yerlere aittir zaten:** Bir şarkı çalarken "Buraya ait"e bas, istersen bir cümle yaz. Şarkı yeniden çalınca Mekân oraya geçer, bitince eski yerine döner. Cümlen sahnede şarkının adıyla dönüşümlü görünür. Hepsini üstteki "Şarkılar"dan görür, kaldırır ya da otomatik geçişi kapatırsın.
 
-**Özet:** Beş dakikadan uzun dinlediysen Mekân'ı kapatırken o seansın özeti açılır: ne kadar kaldın, hangi yollardan geçtin, hangi şarkıyla. "Kapat" ya da ikinci kez kapatmak uygulamayı kapatır, "Dinlemeye dön" geri götürür. Üstteki "Özet" o ana kadarkini gösterir. Seans diske yazılmaz. Kapanışta görmek istemezsen "Şarkılar"dan kapat.
+**Özet:** Beş dakikadan uzun dinlediysen Mekân'ı kapatırken o seansın özeti açılır: ne kadar kaldın, hangi yollardan geçtin, hangi şarkıyla. "Kapat" ya da ikinci kez kapatmak uygulamayı kapatır, "Dinlemeye dön" geri götürür. Üstteki "Özet" o ana kadarkini gösterir. Üç saat içinde yeniden açarsan seans sürer. "Genel özet" bütün seansların toplamıdır, bu bilgisayarda durur, "Şarkılar"dan silinir. Kapanışta görmek istemezsen "Şarkılar"dan kapat.
 
 **Sözler:** Overthink yerlerinde planın altında bir cümle durur ve değişir, izlerken de düzenli aralıklarla belirip kaybolur. Aralığı ve ekranda kalma süresini "Şarkılar"dan ayarlarsın. Tren gelince, gök gürleyince o ana özel olanı çıkar. "Şarkılar"dan kapatabilirsin. Hepsi `src/sozler.js` içinde. Tür, sanatçının adından `src/tur.js` içindeki listeyle, bulunamazsa yalnızca sakinliği sesinden anlaşılır, internete sorulmaz.
 

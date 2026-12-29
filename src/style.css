@@ -116,3 +116,4 @@ dialog form>div:last-child{display:flex;justify-content:flex-end;gap:10px;margin
 .ayar input::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--bg) var(--d),color-mix(in srgb,var(--bg) 25%,transparent) var(--d))}
 .ayar input::-webkit-slider-thumb{background:var(--bg)}
 .ayar output{text-align:right;font-variant-numeric:tabular-nums}
+#kayitSil{margin-right:auto}

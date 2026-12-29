@@ -28,8 +28,8 @@ const sahne = new Sahne($('#sahne'), WIN); let izliyor = false, izT;
 function sahneYer(li) { if (V.duvar) sahne.yakin = li.y < V.duvar ? 1 : Math.max(0.12, 0.8 - Math.hypot(V.kapi - li.x, V.duvar - li.y) / 9); }
 function sahneGoster() { const v = izliyor && Sahne.var(V); $('#izle').hidden = !v; if (v) { $('#sahne').setAttribute('aria-label', V.ad); sahne.ac(V); } else sahne.kapat(); }
 const izUyar = () => { $('#izle').classList.remove('sakin'); clearTimeout(izT); izT = setTimeout(() => $('#izle').classList.add('sakin'), 3000); };
-function izle(a) { if (a === izliyor) return; izliyor = a; sahneGoster(); sozKur(); ervaKur(a); calanAyar(a); kopru.ekran(a && !uyku); if (!a && uyku?.bitti) uykuBirak(); if (a) { izUyar(); document.activeElement?.blur(); document.documentElement.requestFullscreen().catch(() => {}); } else { if (document.fullscreenElement) document.exitFullscreen(); $('#izleAc').focus(); } }
-$('#izleAc').onclick = () => izle(true); $('#izle').onclick = e => { const y = sahne.yildiz(); if (y && Math.hypot(y[0] - e.clientX, y[1] - e.clientY) < 34) return ervaSoyle(); izle(false); }; $('#izle').onmousemove = izUyar; $('#izleOlay').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); olayTetik(); }; $('#izleKapi').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); $('#kapi').click(); };
+function izle(a) { if (a === izliyor) return; izliyor = a; sahneGoster(); sozKur(); ervaSus(); calanAyar(a); kopru.ekran(a && !uyku); if (!a && uyku?.bitti) uykuBirak(); if (a) { izUyar(); document.activeElement?.blur(); document.documentElement.requestFullscreen().catch(() => {}); } else { if (document.fullscreenElement) document.exitFullscreen(); $('#izleAc').focus(); } }
+$('#izleAc').onclick = () => izle(true); $('#izle').onclick = e => { if (yildizda(e)) return ervaSoyle(); izle(false); }; const yildizda = e => { const y = sahne.yildiz(); return !!y && Math.hypot(y[0] - e.clientX, y[1] - e.clientY) < 34; }; $('#izle').onmousemove = e => { izUyar(e); $('#sahne').style.cursor = yildizda(e) ? 'pointer' : ''; }; $('#izleOlay').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); olayTetik(); }; $('#izleKapi').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); $('#kapi').click(); };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) izle(false); });
 document.addEventListener('keydown', e => { if (!izliyor || $('#izle').hidden || document.querySelector('dialog[open]')) return; const y = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (e.key === 'Escape') izle(false); else if (e.key === ' ') { e.preventDefault(); if (!$('#kapi').hidden) $('#kapi').click(); } else if (y) { e.preventDefault(); const l = VENUES.filter(v => Sahne.var(v) && !v.gizli), n = l.length; turDur(); ruh = null; sec(l[(l.indexOf(ana(V)) + y + n) % n].id); } });
 // Şarkılar hep bir yerlere aittir zaten: şarkı bir yere bağlanır, yeniden çalınca Mekân oraya döner, bitince eski yere
@@ -102,8 +102,8 @@ function sozCek() { const l = Sozler.SOZ[V.id]; if (!l || D.sozler === false) re
   let t = sozTorba[V.id]; if (!t?.length) { const son = sozTorba['_' + V.id]; t = sozTorba[V.id] = l.filter(x => x !== son).sort(() => Math.random() - 0.5); } return sozTorba['_' + V.id] = t.pop(); }
 // Erva'nın adı yıldızın içinden çıkar: dokununca, bir de her izleyişte bir kez kendiliğinden
 let ervaS; const ervaSus = () => { clearTimeout(ervaS); $('#ervaSoz').classList.add('yok'); };
-function ervaSoyle() { const y = sahne.yildiz(), k = $('#ervaSoz'); if (!y || !izliyor) return false; const g = k.offsetWidth / 2 + 16; k.style.left = Math.min(innerWidth - g, Math.max(g, y[0])) + 'px'; k.style.top = y[1] + 'px'; k.style.setProperty('--dx', y[0] - parseFloat(k.style.left) + 'px'); void k.offsetWidth; k.classList.remove('yok'); clearTimeout(ervaS); ervaS = setTimeout(ervaSus, 12000 + 23000 * KAT()); sozOnce = Sozler.ERVA; if (sozBos) { sozBekle(4000); } return true; }
-function ervaKur(yeni) { ervaSus(); if (yeni) ervaKur.oldu = false; } // kendiliğinden, izleyişin ikinci sözünde
+// Yalnızca yıldıza basınca açılır, 8 saniye sonra söner
+function ervaSoyle() { const y = sahne.yildiz(), k = $('#ervaSoz'); if (!y || !izliyor) return false; const g = k.offsetWidth / 2 + 16; k.style.left = Math.min(innerWidth - g, Math.max(g, y[0])) + 'px'; k.style.top = y[1] + 'px'; k.style.setProperty('--dx', y[0] - parseFloat(k.style.left) + 'px'); void k.offsetWidth; k.classList.remove('yok'); clearTimeout(ervaS); ervaS = setTimeout(ervaSus, 8000); sozOnce = Sozler.ERVA; if (sozBos) { sozBekle(4000); } return true; }
 // Tek sıra: söz gelir, okunacak kadar durur, ayarlanan ara kadar boş kalır, sonraki gelir. Her üçüncüsü satır satır açılır.
 // Araya giren (tren, yıldız) sıradakinin yerine geçer, ekrandakini yarıda kesmez.
 const ARA = () => (D.sozAra ?? 10) * 1000, KAT = () => (D.sozSure ?? 100) / 100;
@@ -112,7 +112,7 @@ const sozKapali = () => !izliyor || $('#izle').hidden || D.sozler === false;
 function sozBekle(ms) { clearTimeout(sozZ); sozBos = true; if (!sozKapali() && (sozOnce || Sozler.SOZ[V.id])) sozZ = setTimeout(sozSonraki, ms); }
 function sozSonraki() {
   if (sahne.uyku > 0.3) return sozBekle(10000); let l = sozOnce; sozOnce = null;
-  if (!l) { sozNo++; if (sozNo === 2 && !ervaKur.oldu && sahne.yildiz()) { ervaKur.oldu = true; if (ervaSoyle()) return; } l = sozNo % 3 === 0 && diziCek() || [sozCek()]; }
+  if (!l) { sozNo++; l = sozNo % 3 === 0 && diziCek() || [sozCek()]; }
   if (l[0]) sozSatir(l, 0); else sozBekle(ARA()); }
 function sozSatir(l, i) {
   if (sozKapali()) return sozSus(); sozBos = false; const k = $('#izleSoz'), son = i === l.length - 1; k.textContent = l[i]; k.classList.remove('yok');
@@ -147,7 +147,7 @@ function sec(id) {
   $('#yeni').hidden = gor !== 'b'; $('#liste').classList.toggle('kisa', gor === 'b'); $('#ortamK').hidden = !V.ortam && !OLAY[V.id];
   for (const b of $('#liste').children) { b.hidden = b.dataset.g !== lg; const s = b.dataset.id === ana(V).id; b.setAttribute('aria-checked', s); b.tabIndex = s ? 0 : -1; }
   const k = document.documentElement.style; k.setProperty('--bg', V.renk.bg); k.setProperty('--ink', V.renk.ink); k.setProperty('--isik', V.renk.isik); kopru.renk(V.renk);
-  const p = D.yer[V.id] || V.pos; plan.ayar(V, p); motor.mekan(V, p); bilgi(); bagGoster(); sahneGoster(); olayKur(true); sozPlan(); sozKur(); ervaKur();
+  const p = D.yer[V.id] || V.pos; plan.ayar(V, p); motor.mekan(V, p); bilgi(); bagGoster(); sahneGoster(); olayKur(true); sozPlan(); sozKur(); ervaSus();
 }
 function yerDugmesi(v) { const b = document.createElement('button'); b.textContent = v.ad; b.dataset.id = v.id; b.dataset.g = v.grup || 'k'; b.type = 'button'; b.setAttribute('role', 'radio'); b.onclick = () => { turDur(); ruh = null; sec(v.id); }; $('#liste').append(b); }
 for (const v of VENUES) if (!v.gizli) yerDugmesi(v);

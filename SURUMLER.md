@@ -1,5 +1,9 @@
 # Sürümler
 
+## 1.9.5
+
+- Erva'nın yazısı artık kendiliğinden çıkmıyor, yıldızına basınca açılıp kısa süre sonra sönüyor
+
 ## 1.9.4
 
 - Genel özet: bütün gecelerin toplamı artık kayıtlı duruyor

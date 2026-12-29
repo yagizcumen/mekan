@@ -485,7 +485,7 @@
   function ervaYildizi(id) { const y = yildizYeri(id); if (!y) return; const u = S.uyku; S.uyku = 0; const n = 0.9 + 0.1 * Math.sin(t * 0.5); isik(y[0], y[1], 46, '255,244,220', 0.75 * n); S.uyku = u; g.globalAlpha = n; for (const [a, b_] of [[15, 1.5], [1.5, 15]]) cok([[y[0] - a, y[1]], [y[0], y[1] - b_], [y[0] + a, y[1]], [y[0], y[1] + b_]], '#fffaf0'); top(y[0], y[1], 3.4, '#fff'); g.globalAlpha = 1; }
 
   class Sahne {
-    yildizda(x, y) { const q = this.acik && (W = this.cv.width / this.olcek, yildizYeri(this.id)), k = this.cv.clientHeight / H; return !!q && Math.hypot(q[0] * k - x, q[1] * k - y) < 34; }
+    yildiz() { if (!this.acik || !this.olcek) return null; W = this.cv.width / this.olcek; const q = yildizYeri(this.id), k = this.cv.clientHeight / H; return q ? [q[0] * k, q[1] * k] : null; } // ekrandaki yeri
     constructor(cv, dusuk) { // dusuk: ekran kartı kullanılmayan Windows'ta daha küçük ve seyrek çizim
       this.cv = cv; this.c = cv.getContext('2d', { alpha: false }); this.tavan = dusuk ? 600 : 1200; this.ara = dusuk ? 50 : 30; this.ortam = 0.5; this.yakin = 0.1; this.sarki = ''; this.sarkiT = 0; this.enc = 0.05; this.ham = 0; this.uyku = 0; this.olay = null; this.son_v = 0; this.oncekiH = 0;
       this.sakin = matchMedia('(prefers-reduced-motion:reduce)').matches; new ResizeObserver(() => this.#boy()).observe(cv);

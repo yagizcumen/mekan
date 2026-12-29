@@ -2,7 +2,7 @@
 
 ## 1.9.0
 
-- Overthink yerlerinde artık arada bir bir söz beliriyor
+- Overthink yerlerinde sözler beliriyor, sen durdukça değişiyor
 - Özet sana bir şey soruyor: dinlediğin türe ve kaldığın yere göre
 - Gökyüzünde hiç sönmeyen bir yıldız var. Erva için
 - Sözleri istemiyorsan "Şarkılar"dan kapatabilirsin

@@ -1,3 +1,5 @@
+@font-face{font-family:Soz;src:url(fonts/cormorant-garamond-latin-600-italic.woff2);font-style:italic;font-weight:600}
+@font-face{font-family:Soz;src:url(fonts/cormorant-garamond-latin-ext-600-italic.woff2);font-style:italic;font-weight:600;unicode-range:U+0100-02BA,U+1E00-1E9F}
 @font-face{font-family:Afis;src:url(fonts/big-shoulders-latin-wght-normal.woff2);font-weight:100 900}
 @font-face{font-family:Afis;src:url(fonts/big-shoulders-latin-ext-wght-normal.woff2);font-weight:100 900;unicode-range:U+0100-02BA,U+1E00-1E9F}
 @font-face{font-family:Metin;src:url(fonts/instrument-sans-latin-wght-normal.woff2);font-weight:400 700}
@@ -33,10 +35,14 @@ main{grid-area:plan;position:relative;min-height:0;min-width:0;padding:48px 32px
 canvas{flex:1;min-height:0;width:100%;cursor:grab;touch-action:none;border-radius:4px}
 canvas:active{cursor:grabbing}
 #alt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;padding:10px 0 2px;min-height:44px}
-#soz{text-align:center;font-size:19px;font-weight:500;line-height:1.35;color:var(--isik);padding:10px 24px 0;text-wrap:balance}
+#soz{text-align:center;font:italic 600 27px/1.2 Soz,serif;color:var(--isik);padding:10px 24px 0;text-wrap:balance;transition:opacity 1.2s}
+#soz.yok{opacity:0}
 #soz:empty{display:none}
-#izleSoz{position:absolute;left:5vw;bottom:7vh;margin:0;max-width:min(26em,80vw);padding:.5em .8em;border-radius:8px;background:rgba(4,8,14,.72);color:#fff;font-size:clamp(20px,2.3vw,36px);font-weight:500;line-height:1.3;text-wrap:balance;pointer-events:none;transition:opacity 1.6s,transform 1.6s}
-#izleSoz.yok{opacity:0;transform:translateY(12px)}
+#izleSoz{position:absolute;left:0;right:0;bottom:0;margin:0;padding:16vh 6vw 6.5vh;background:linear-gradient(to top,rgba(4,8,14,.86),rgba(4,8,14,.6) 45%,transparent);color:#fff;font:italic 600 clamp(30px,3.7vw,64px)/1.15 Soz,serif;text-align:center;text-wrap:balance;text-shadow:0 2px 14px rgba(0,0,0,.7);pointer-events:none;transition:opacity 1.8s}
+#izleSoz.yok{opacity:0}
+#ervaSoz{position:absolute;white-space:nowrap;font:italic 600 clamp(26px,2.7vw,46px)/1 Soz,serif;color:#fffaf0;text-shadow:0 0 18px rgba(255,236,190,.85),0 1px 10px rgba(0,0,0,.65);pointer-events:none;transform:translate(-50%,26px);transition:opacity 2.2s,transform 2.6s cubic-bezier(.2,.7,.2,1),letter-spacing 2.6s}
+#ervaSoz.yok{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-50%) scale(.08);letter-spacing:-.12em}
+@media (prefers-reduced-motion:reduce){#ervaSoz{transition:opacity .6s}}
 #bilgi{font-variant-numeric:tabular-nums}
 footer{grid-area:alt;display:flex;align-items:center;gap:22px;padding:14px 32px 38px}
 footer label[hidden]{display:none}
@@ -78,7 +84,7 @@ dialog form>div:last-child{display:flex;justify-content:flex-end;gap:10px;margin
 @media (max-width:1000px){footer{gap:14px;padding-inline:20px}#ac{min-width:104px;padding-inline:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 #imza{position:fixed;right:32px;bottom:9px;font-size:13px;line-height:20px;display:flex;gap:12px}
-#erva{position:fixed;left:36px;bottom:9px;font-size:13px;line-height:20px;display:flex;align-items:center;gap:7px}
+#erva{position:fixed;left:36px;bottom:8px;font:italic 600 18px/22px Soz,serif;display:flex;align-items:center;gap:7px}
 #imza button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 #imza button:hover{color:var(--isik)}
 #imza button:focus-visible{outline:2px solid var(--isik);outline-offset:3px}

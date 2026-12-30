@@ -32,13 +32,15 @@ Başlat'a bas, mekân seç, plandaki kafanı sürükle. "Orijinali dinle"yi bas�
 
 **Şarkılar hep bir yerlere aittir zaten:** Bir şarkı çalarken "Buraya ait"e bas, istersen bir cümle yaz. Şarkı yeniden çalınca Mekân oraya geçer, bitince eski yerine döner. Cümlen sahnede şarkının adıyla dönüşümlü görünür. Hepsini üstteki "Şarkılar"dan görür, kaldırır ya da otomatik geçişi kapatırsın.
 
-**Özet:** Beş dakikadan uzun dinlediysen Mekân'ı kapatırken o seansın özeti açılır: ne kadar kaldın, hangi yollardan geçtin, hangi şarkıyla. "Kapat" ya da ikinci kez kapatmak uygulamayı kapatır, "Dinlemeye dön" geri götürür. Üstteki "Özet" o ana kadarkini gösterir. Üç saat içinde yeniden açarsan seans sürer. "Genel özet" bütün seansların toplamıdır, bu bilgisayarda durur, "Şarkılar"dan silinir. Kapanışta görmek istemezsen "Şarkılar"dan kapat.
+**Özet:** Beş dakikadan uzun dinlediysen Mekân'ı kapatırken o seansın özeti açılır: ne kadar kaldın, hangi yollardan geçtin, hangi şarkıyla. "Kapat" ya da ikinci kez kapatmak uygulamayı kapatır, "Dinlemeye dön" geri götürür. Üstteki "Özet" o ana kadarkini gösterir. Üç saat içinde yeniden açarsan seans sürer. "Genel özet" bütün seansların toplamıdır, bu bilgisayarda durur, "Ayarlar"dan silinir. Kapanışta görmek istemezsen "Ayarlar"dan kapat.
 
-**Sözler:** Overthink yerlerinde planın altında bir cümle durur ve değişir, izlerken de düzenli aralıklarla belirip kaybolur. Aralığı ve ekranda kalma süresini "Şarkılar"dan ayarlarsın. Tren gelince, gök gürleyince o ana özel olanı çıkar. "Şarkılar"dan kapatabilirsin. Hepsi `src/sozler.js` içinde. Tür, sanatçının adından `src/tur.js` içindeki listeyle, bulunamazsa yalnızca sakinliği sesinden anlaşılır, internete sorulmaz.
+**Sözler:** Overthink yerlerinde planın altında bir cümle durur ve değişir, izlerken de düzenli aralıklarla belirip kaybolur. Aralığı ve ekranda kalma süresini "Ayarlar"dan ayarlarsın. Tren gelince, gök gürleyince o ana özel olanı çıkar. "Ayarlar"dan kapatabilirsin. Hepsi `src/sozler.js` içinde, İngilizcesi `src/sozler-en.js` içinde. Tür, sanatçının adından `src/tur.js` içindeki listeyle, bulunamazsa yalnızca sakinliği sesinden anlaşılır, internete sorulmaz.
 
 **Hikâyeler:** Overthink yerlerinde izlerken "Hikâyesini anlat" o yerin hikâyesini satır satır getirir. Taşınmış ev'de duvardaki boş ize bir mutfağın resmi geri gelir. "Söyleyemediğin"e yazdığın cümle harf harf göğe dağılır ve hiçbir yere kaydedilmez.
 
 **Erva için:** Gökyüzü görünen her sahnede aynı yıldız durur. Uyku bütün ışıkları söndürür, onu söndürmez. Yıldıza basınca adı kısa süreliğine belirir.
+
+**Dil / Language:** "Ayarlar" > English switches the whole app to English, lines and stories included.
 
 **Uyku:** Üstteki "Uyku" düğmesi 15, 30, 45 ve 60 dakika arasında geçer. Son bölümde müzik uzaklaşır, sonunda çalan şarkı duraklatılır. Duraklatılamazsa Mekân onu susturmaya devam eder. Windows katman modunda müzik kısılmaz, yalnızca sonunda durur.
 

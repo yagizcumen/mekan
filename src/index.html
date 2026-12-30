@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="style.css"></head>
 <body>
 <div class="tutamac"></div>
-<div id="ust"><button id="surum" type="button" title="Güncellemeleri denetle"></button><button id="turAc" type="button">Gece turu</button><button id="uykuAc" type="button" title="Müzik yavaşça uzaklaşır, sonra durur">Uyku</button><button id="sarkiAc" type="button">Şarkılar</button><button id="ozetAc" type="button">Özet</button></div>
+<div id="ust"><button id="surum" type="button" title="Güncellemeleri denetle"></button><button id="turAc" type="button">Gece turu</button><button id="uykuAc" type="button" title="Müzik yavaşça uzaklaşır, sonra durur">Uyku</button><button id="sarkiAc" type="button">Şarkılar</button><button id="ozetAc" type="button">Özet</button><button id="ayarlarAc" type="button">Ayarlar</button></div>
 <nav><div id="grup" role="group" aria-label="Mekân türü"><button type="button" data-g="k">Kalabalık</button><button type="button" data-g="o">Overthink</button><button type="button" data-g="r">Ruh hâlim</button><button type="button" data-g="b">Kendi yerim</button></div><div id="liste" role="radiogroup" aria-label="Mekân"></div><div id="ruhlar" role="radiogroup" aria-label="Ruh hâlin" hidden></div><div id="yeni" hidden><p id="yeniSoz"></p><button id="yeniYer" type="button">Yeni yer kaydet</button></div></nav>
 <main>
   <canvas id="plan" tabindex="0" role="application" aria-label="Mekân planı. Ok tuşlarıyla yerini değiştir."></canvas>
@@ -47,11 +47,17 @@
   <p id="sarkiBos">Henüz bağladığın şarkı yok. Bir şarkı çalarken bulunduğun yerde "Buraya ait"e bas.</p>
   <ul id="sarkiListe"></ul>
   <label class="tik"><input type="checkbox" id="gotur"> Şarkı çalınca beni oraya götür</label>
+  <p>Şarkıların ve notların yalnızca bu bilgisayarda durur.</p>
+  <div><button value="kapat">Kapat</button></div>
+</form></dialog>
+<dialog id="ayarlar"><form method="dialog">
+  <h2>Ayarlar</h2>
+  <div class="dil" role="radiogroup" aria-label="Dil"><span>Dil</span><label><input type="radio" name="dil" value="tr"> Türkçe</label><label><input type="radio" name="dil" value="en"> English</label></div>
   <label class="tik"><input type="checkbox" id="kapanis"> Mekân'ı kapatırken seansın özetini göster</label>
   <label class="tik"><input type="checkbox" id="sozler"> Overthink yerlerinde söz göster</label>
   <label class="ayar">Sözler arasında <input type="range" id="sozAra" min="2" max="60" step="1"><output id="sozAraO"></output></label>
   <label class="ayar">Ekranda kalma <input type="range" id="sozSure" min="50" max="250" step="25"><output id="sozSureO"></output></label>
-  <p>Şarkıların, notların ve özet kaydın yalnızca bu bilgisayarda durur.</p>
+  <p>Özet kaydın yalnızca bu bilgisayarda durur.</p>
   <div><button id="kayitSil" type="button">Özet kaydını sil</button><button value="kapat">Kapat</button></div>
 </form></dialog>
 <dialog id="olc"><form method="dialog">
@@ -64,5 +70,5 @@
   <p id="olcDurum" role="status"></p><progress id="olcYol" max="1" value="0" hidden></progress>
   <div><button value="kapat" id="olcKapat">Vazgeç</button><button id="olcBasla" type="button">Kaydet</button></div>
 </form></dialog>
-<script src="venues.js"></script><script src="olay.js"></script><script src="olcum.js"></script><script src="sozler.js"></script><script src="tur.js"></script><script src="hatira.js"></script><script src="ir.js"></script><script src="engine.js"></script><script src="tracker.js"></script><script src="ruh.js"></script><script src="plan.js"></script><script src="sahne.js"></script><script src="app.js"></script>
+<script src="dil.js"></script><script src="venues.js"></script><script src="olay.js"></script><script src="olcum.js"></script><script src="sozler.js"></script><script src="sozler-en.js"></script><script src="tur.js"></script><script src="hatira.js"></script><script src="ir.js"></script><script src="engine.js"></script><script src="tracker.js"></script><script src="ruh.js"></script><script src="plan.js"></script><script src="sahne.js"></script><script src="app.js"></script>
 </body></html>

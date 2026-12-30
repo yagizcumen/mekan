@@ -1,7 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 const dinle = k => f => ipcRenderer.on(k, (_, v) => f(v));
 contextBridge.exposeInMainWorld('kopru', {
-  platform: process.platform,
+  platform: process.platform, dil: en => ipcRenderer.send('dil', !!en), yenile: () => ipcRenderer.send('yenile'),
   baslat: () => ipcRenderer.invoke('baslat'), durdur: () => ipcRenderer.invoke('durdur'),
   renk: c => ipcRenderer.invoke('renk', c), ac: k => ipcRenderer.invoke('ac', k),
   takip: a => ipcRenderer.invoke('takip', a), hareket: dinle('hareket'),

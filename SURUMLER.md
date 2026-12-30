@@ -1,5 +1,11 @@
 # Sürümler
 
+## 1.9.6
+
+- İngilizce geldi: "Ayarlar"dan English'i seç, sözler ve hikâyeler dahil her şey İngilizce olur
+- Yeni "Ayarlar" penceresi: dil, sözlerin zamanlaması ve özet ayarları artık burada
+- Anneannenin hikâyesi kendiliğinden haftada en çok bir kez geliyor, istediğinde "Hikâyesini anlat"tan dinleyebilirsin
+
 ## 1.9.5
 
 - İzle'de "Hikâyesini anlat": bulunduğun yerin hikâyesi satır satır gelir. 13 yeni hikâye var

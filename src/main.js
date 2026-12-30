@@ -1,6 +1,7 @@
 const { Notification, app, BrowserWindow, ipcMain, protocol, net, session, shell, powerSaveBlocker, powerMonitor, Menu } = require('electron');
 const path = require('path'), os = require('os'), { pathToFileURL } = require('url');
 const MAC = process.platform === 'darwin', WIN = process.platform === 'win32';
+let ing = false; const c = (t, e) => ing ? e : t; // arayüzün dili
 let win, rec = null, bekci = null, sonVeri = 0, istek = 0, uyku = null;
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -27,8 +28,8 @@ const gonder = (k, v) => { if (win && !win.isDestroyed()) win.webContents.send(k
 
 function destek() {
   const [a, b, c] = os.release().split('.').map(Number);
-  if (MAC && (a < 23 || (a === 23 && b < 2))) return 'Mekân için macOS 14.2 veya üstü gerekiyor. Sistem Ayarları > Genel > Yazılım Güncelleme bölümünden güncelle.';
-  if (WIN && (a < 10 || c < 19041)) return 'Mekân için Windows 10 sürüm 2004 veya üstü gerekiyor. Ayarlar > Windows Update bölümünden güncelle.';
+  if (MAC && (a < 23 || (a === 23 && b < 2))) return c('Mekân için macOS 14.2 veya üstü gerekiyor. Sistem Ayarları > Genel > Yazılım Güncelleme bölümünden güncelle.', 'Mekân needs macOS 14.2 or later. Update it in System Settings > General > Software Update.');
+  if (WIN && (a < 10 || c < 19041)) return c('Mekân için Windows 10 sürüm 2004 veya üstü gerekiyor. Ayarlar > Windows Update bölümünden güncelle.', 'Mekân needs Windows 10 version 2004 or later. Update it in Settings > Windows Update.');
   return null;
 }
 
@@ -43,7 +44,7 @@ async function baslat() {
   await durdur();
   const no = istek, sorun = destek();
   if (sorun) return { hata: sorun };
-  if (!MAC && !WIN) return { hata: 'Sistem sesini yakalama yalnızca macOS ve Windows sürümünde var.' };
+  if (!MAC && !WIN) return { hata: c('Sistem sesini yakalama yalnızca macOS ve Windows sürümünde var.', 'Capturing system audio only works on macOS and Windows.') };
   const { SystemAudioRecorder } = await import('native-audio-node');
   let son;
   for (let i = 0; i < 8; i++) {
@@ -69,7 +70,7 @@ async function baslat() {
     } catch (e) { son = e; }
     await new Promise(r => setTimeout(r, 300));
   }
-  return { hata: `Sistem sesi yakalanamadı. ${MAC ? 'Sistem Ayarları > Gizlilik ve Güvenlik > Ekran ve Sistem Sesi Kaydı bölümünde Mekan\'a izin ver, sonra tekrar başlat.' : 'Çıkış cihazının bağlı olduğunu kontrol edip tekrar başlat.'}${son ? ` (${son.message})` : ''}` };
+  return { hata: `${c('Sistem sesi yakalanamadı.', 'Couldn’t capture system audio.')} ${ing ? (MAC ? 'Allow Mekan in System Settings > Privacy & Security > Screen & System Audio Recording, then start again.' : 'Check that your output device is connected and start again.') : MAC ? 'Sistem Ayarları > Gizlilik ve Güvenlik > Ekran ve Sistem Sesi Kaydı bölümünde Mekan\'a izin ver, sonra tekrar başlat.' : 'Çıkış cihazının bağlı olduğunu kontrol edip tekrar başlat.'}${son ? ` (${son.message})` : ''}` };
 }
 
 // AirPods baş ve adım takibi: yalnızca kullanıcı açarsa yüklenir. 0 tamam, 1 desteklenmiyor, 2 izin yok
@@ -95,7 +96,7 @@ async function guncelBak(elle) {
   try {
     yeni = await G.bak(getir, app.getVersion(), process.platform);
     if (yeni) { gonder('guncel', yeni);
-      if (haber !== yeni.surum) { haber = yeni.surum; if (Notification.isSupported()) { const b = new Notification({ title: `Mekân ${yeni.surum} çıktı`, body: yeni.not || 'Güncellemek için tıkla.' }); b.on('click', () => { win?.show(); win?.focus(); }); b.show(); } } }
+      if (haber !== yeni.surum) { haber = yeni.surum; if (Notification.isSupported()) { const b = new Notification({ title: c(`Mekân ${yeni.surum} çıktı`, `Mekân ${yeni.surum} is out`), body: ing ? 'Click to update.' : yeni.not || 'Güncellemek için tıkla.' }); b.on('click', () => { win?.show(); win?.focus(); }); b.show(); } } }
     return { yeni };
   } catch (e) { gunluk('guncelleme denetimi: ' + e.message); return elle ? { hata: e.message } : {}; }
 }
@@ -150,7 +151,7 @@ app.whenReady().then(() => {
   ipcMain.handle('baslat', baslat);
   if (WIN) winBildirim();
   ipcMain.handle('durdur', durdur);
-  ipcMain.handle('guncel', async () => ({ surum: app.getVersion(), ...guncelSonuc() })); ipcMain.handle('guncel-bak', () => guncelBak(true)); ipcMain.handle('guncel-kur', guncelKur);
+  ipcMain.handle('guncel', async () => ({ surum: app.getVersion(), yeni, ...guncelSonuc() })); ipcMain.handle('guncel-bak', () => guncelBak(true)); ipcMain.handle('guncel-kur', guncelKur);
   setTimeout(guncelBak, 6000); setInterval(guncelBak, 4 * 3600e3);
   calan.kur(s => gonder('sarki', s), gunluk); ipcMain.handle('calan', (_, a, sor) => calan.izle(!!a, !!sor)); ipcMain.handle('duraklat', () => calan.duraklat());
   let ekran = null; ipcMain.handle('ekran', (_, a) => { if (ekran !== null) { powerSaveBlocker.stop(ekran); ekran = null; } if (a) ekran = powerSaveBlocker.start('prevent-display-sleep'); }); // izlerken ekran kararmasın
@@ -159,6 +160,7 @@ app.whenReady().then(() => {
   ipcMain.handle('renk', (_, c) => { if (!win) return; win.setBackgroundColor(c.bg); if (!MAC) try { win.setTitleBarOverlay({ color: c.bg, symbolColor: c.ink, height: 40 }); } catch {} });
   const LINK = { github: 'https://github.com/yagizcumen', linkedin: 'https://www.linkedin.com/in/yagizcumen', indir: G.SAYFA, hareket: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Motion', izin: 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture', ses: 'ms-settings:sound', mikrofon: MAC ? 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone' : 'ms-settings:privacy-microphone', kablo: 'https://vb-audio.com/Cable/' };
   ipcMain.handle('ac', (_, k) => LINK[k] && shell.openExternal(LINK[k]));
+  ipcMain.on('dil', (_, a) => { ing = a; }); ipcMain.on('yenile', () => { ozetli = cikabilir = false; win?.reload(); });
   ipcMain.on('ozetli', (_, a) => { ozetli = a; }); ipcMain.on('cik', () => { cikabilir = true; app.quit(); }); ipcMain.on('vazgec', () => { cikabilir = false; });
   powerMonitor.on('shutdown', () => { cikabilir = true; app.quit(); });
   powerMonitor.on('resume', () => rec && gonder('yeniden'));
